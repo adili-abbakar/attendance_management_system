@@ -3,9 +3,9 @@ import 'package:attendance_management_system/features/academic_session/tables/ac
 import 'package:attendance_management_system/features/academic_session/models/academic_session.dart';
 import 'package:attendance_management_system/features/academic_session/results/academic_session_result.dart';
 
-class AcademicSessionSerivce {
-  AcademicSessionSerivce._();
-  static final AcademicSessionSerivce instance = AcademicSessionSerivce._();
+class AcademicSessionService {
+  AcademicSessionService._();
+  static final AcademicSessionService instance = AcademicSessionService._();
 
   final DatabaseService _databaseService = DatabaseService.instance;
 
@@ -37,7 +37,9 @@ class AcademicSessionSerivce {
     return AcademicSession.fromMap(result.first);
   }
 
-  Future<AcademicSessionResult> createAcademicSession(AcademicSession academicSession) async {
+  Future<AcademicSessionResult> createAcademicSession(
+    AcademicSession academicSession,
+  ) async {
     final db = await DatabaseService.instance.database;
 
     final existing = await db.query(
@@ -50,7 +52,8 @@ class AcademicSessionSerivce {
     if (existing.isNotEmpty) {
       return const AcademicSessionResult(
         success: false,
-        academicSessionNameError: 'This session already exists, try using diffrent name.',
+        academicSessionNameError:
+            'This session already exists, try using different name.',
       );
     }
 
@@ -59,7 +62,9 @@ class AcademicSessionSerivce {
     return const AcademicSessionResult(success: true);
   }
 
-  Future<AcademicSessionResult> updateAcademicSession(AcademicSession academicSession) async {
+  Future<AcademicSessionResult> updateAcademicSession(
+    AcademicSession academicSession,
+  ) async {
     final db = await DatabaseService.instance.database;
 
     final existing = await db.query(
@@ -74,7 +79,8 @@ class AcademicSessionSerivce {
     if (existing.isNotEmpty) {
       return const AcademicSessionResult(
         success: false,
-        academicSessionNameError: 'This session already exists, try using diffrent name.',
+        academicSessionNameError:
+            'This session already exists, try using different name.',
       );
     }
 

@@ -51,7 +51,7 @@ class LevelService {
     if (existing.isNotEmpty) {
       return const LevelResult(
         success: false,
-        levelNameError: 'This level already exists, try using diffrent name.',
+        levelNameError: 'This level already exists, try using different name.',
       );
     }
 
@@ -75,7 +75,7 @@ class LevelService {
     if (existing.isNotEmpty) {
       return const LevelResult(
         success: false,
-        levelNameError: 'This level already exists, try using diffrent name.',
+        levelNameError: 'This level already exists, try using different name.',
       );
     }
 

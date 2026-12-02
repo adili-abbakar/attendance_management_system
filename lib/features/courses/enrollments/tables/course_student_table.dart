@@ -1,13 +1,13 @@
 class CourseStudentTable {
   CourseStudentTable._();
 
-  static const tableName = 'course_students';
-  static const id = 'id';
-  static const courseId = 'course_id';
-  static const studentId = 'student_id';
-  static const createdAt = 'created_at';
+  static const String tableName = 'course_students';
+  static const String id = 'id';
+  static const String courseId = 'course_id';
+  static const String studentId = 'student_id';
+  static const String createdAt = 'created_at';
 
-  static String get createTable =>
+  static const String createTable =
       '''
       CREATE TABLE $tableName (
         $id INTEGER PRIMARY KEY AUTOINCREMENT,

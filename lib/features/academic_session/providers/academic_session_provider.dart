@@ -4,7 +4,7 @@ import '../models/academic_session.dart';
 import '../services/academic_session_service.dart';
 
 class AcademicSessionProvider extends ChangeNotifier {
-  final AcademicSessionSerivce _service;
+  final AcademicSessionService _service;
 
   AcademicSessionProvider(this._service);
 
