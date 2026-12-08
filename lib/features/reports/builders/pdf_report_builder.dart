@@ -58,11 +58,6 @@ class PdfReportBuilder {
         pw.Row(
           children: [
             _metadataItem('Level', report.levelName ?? 'N/A'),
-            _metadataItem('Semester', _formatSemester(report.semester)),
-            _metadataItem(
-              'Academic Session',
-              report.academicSessionName ?? 'N/A',
-            ),
           ],
         ),
         pw.SizedBox(height: 6),
@@ -290,17 +285,6 @@ class PdfReportBuilder {
 
   String _percentage(double value) {
     return '${value.toStringAsFixed(1)}%';
-  }
-
-  String _formatSemester(int? semester) {
-    switch (semester) {
-      case 1:
-        return 'First Semester';
-      case 2:
-        return 'Second Semester';
-      default:
-        return 'N/A';
-    }
   }
 
   String _formatReportPeriod(AttendanceReport report) {

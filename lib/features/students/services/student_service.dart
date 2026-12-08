@@ -1,4 +1,5 @@
 import 'package:attendance_management_system/data/database/database_service.dart';
+import 'package:attendance_management_system/features/courses/enrollments/tables/course_student_table.dart';
 import 'package:attendance_management_system/features/students/tables/student_table.dart';
 import 'package:attendance_management_system/features/students/models/student.dart';
 import 'package:attendance_management_system/features/students/results/student_result.dart';
@@ -172,6 +173,31 @@ class StudentService {
       where: '${StudentTable.admissionNumber} = ?',
       whereArgs: [admissionNumber],
       limit: 1,
+    );
+
+    if (result.isEmpty) {
+      return null;
+    }
+
+    return Student.fromMap(result.first);
+  }
+
+  Future<Student?> getStudentByCourseStudentId(
+    int courseStudentId, {
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await _databaseService.database;
+
+    final result = await db.rawQuery(
+      '''
+      SELECT s.*
+      FROM ${StudentTable.tableName} s
+      INNER JOIN ${CourseStudentTable.tableName} cs
+        ON cs.${CourseStudentTable.studentId} = s.${StudentTable.id}
+      WHERE cs.${CourseStudentTable.id} = ?
+      LIMIT 1
+      ''',
+      [courseStudentId],
     );
 
     if (result.isEmpty) {

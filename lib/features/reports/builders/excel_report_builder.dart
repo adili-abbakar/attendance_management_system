@@ -81,13 +81,7 @@ class ExcelReportBuilder {
     _write(sheet, 3, 0, 'Level', bold: true);
     _write(sheet, 3, 1, report.levelName ?? 'N/A');
 
-    _write(sheet, 4, 0, 'Academic Session', bold: true);
-    _write(sheet, 4, 1, report.academicSessionName ?? 'N/A');
-
-    _write(sheet, 5, 0, 'Semester', bold: true);
-    _write(sheet, 5, 1, report.semester ?? 'N/A', alignment: _centerAlignment);
-
-    _write(sheet, 6, 0, 'Reporting Period', bold: true);
+    _write(sheet, 4, 0, 'Reporting Period', bold: true);
     _write(sheet, 6, 1, _getReportPeriod(report), alignment: _centerAlignment);
 
     _write(sheet, 7, 0, 'Generated On', bold: true);

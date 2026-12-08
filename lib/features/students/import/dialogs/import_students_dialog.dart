@@ -8,7 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class ImportStudentsDialog extends StatefulWidget {
-  const ImportStudentsDialog({super.key});
+  const ImportStudentsDialog({
+    super.key,
+    this.institutionId,
+    this.academicProgramId,
+  });
+
+  final int? institutionId;
+  final int? academicProgramId;
 
   @override
   State<ImportStudentsDialog> createState() => _ImportStudentsDialogState();
@@ -59,7 +66,11 @@ class _ImportStudentsDialogState extends State<ImportStudentsDialog> {
   Future<void> _validateImport() async {
     if (_selectedFile == null) return;
 
-    await context.read<StudentImportProvider>().validateImport(_selectedFile!);
+    await context.read<StudentImportProvider>().validateImport(
+      _selectedFile!,
+      institutionId: widget.institutionId,
+      academicProgramId: widget.academicProgramId,
+    );
   }
 
   Future<void> _continueImport() async {

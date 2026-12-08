@@ -293,12 +293,14 @@ class LectureSessionService {
     final lectureSessionsCount =
         (row['lecture_session_count'] as num?)?.toInt() ?? 0;
 
-    if (course.studentCount == 0 || lectureSessionsCount == 0) {
+    final studentCount = course.studentCount ?? 0;
+
+    if (studentCount == 0 || lectureSessionsCount == 0) {
       return 0.0;
     }
 
     final percentage =
-        (attendanceRecordCount / (course.studentCount * lectureSessionsCount)) *
+        (attendanceRecordCount / (studentCount * lectureSessionsCount)) *
         100;
 
     return _roundToTwoDecimals(percentage.clamp(0.0, 100.0));
@@ -391,7 +393,7 @@ class LectureSessionService {
     INNER JOIN ${LectureSessionTable.tableName} ls
       ON ls.${LectureSessionTable.courseId} = cs.${CourseStudentTable.courseId}
     INNER JOIN ${AttendanceRecordTable.tableName} ar
-      ON ar.${AttendanceRecordTable.studentId} = s.${StudentTable.id}
+      ON ar.${AttendanceRecordTable.courseStudentId} = cs.${CourseStudentTable.id}
       AND ar.${AttendanceRecordTable.lectureSessionId} = ls.${LectureSessionTable.id}
     WHERE ls.${LectureSessionTable.id} = ?
     ORDER BY s.${StudentTable.fullName} ASC
@@ -414,7 +416,7 @@ class LectureSessionService {
     INNER JOIN ${LectureSessionTable.tableName} ls
       ON ls.${LectureSessionTable.courseId} = cs.${CourseStudentTable.courseId}
     LEFT JOIN ${AttendanceRecordTable.tableName} ar
-      ON ar.${AttendanceRecordTable.studentId} = s.${StudentTable.id}
+      ON ar.${AttendanceRecordTable.courseStudentId} = cs.${CourseStudentTable.id}
       AND ar.${AttendanceRecordTable.lectureSessionId} = ls.${LectureSessionTable.id}
     WHERE ls.${LectureSessionTable.id} = ?
       AND ar.${AttendanceRecordTable.id} IS NULL

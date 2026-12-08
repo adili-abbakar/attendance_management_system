@@ -26,8 +26,6 @@ class ReportService {
         CourseTable.code,
         CourseTable.title,
         CourseTable.levelId,
-        CourseTable.academicSessionId,
-        CourseTable.semester,
       ],
       where: '${CourseTable.id} = ?',
       whereArgs: [courseId],
@@ -111,8 +109,6 @@ class ReportService {
       courseCode: course[CourseTable.code] as String,
       courseTitle: course[CourseTable.title] as String,
       levelName: courseDetails.levelName,
-      academicSessionName: courseDetails.academicSessionName,
-      semester: course[CourseTable.semester] as int,
       startDate: startDate,
       endDate: endDate,
       generatedAt: DateTime.now(),
@@ -129,10 +125,8 @@ class ReportService {
     required Map<String, dynamic> course,
   }) async {
     final levelId = course[CourseTable.levelId] as int;
-    final academicSessionId = course[CourseTable.academicSessionId] as int;
 
     String? levelName;
-    String? academicSessionName;
 
     final levelRows = await db.rawQuery(
       '''
@@ -148,23 +142,8 @@ class ReportService {
       levelName = levelRows.first['name'] as String?;
     }
 
-    final sessionRows = await db.rawQuery(
-      '''
-      SELECT name
-      FROM academic_sessions
-      WHERE id = ?
-      LIMIT 1
-      ''',
-      [academicSessionId],
-    );
-
-    if (sessionRows.isNotEmpty) {
-      academicSessionName = sessionRows.first['name'] as String?;
-    }
-
     return _CourseDetails(
       levelName: levelName,
-      academicSessionName: academicSessionName,
     );
   }
 
@@ -237,7 +216,8 @@ class ReportService {
       return [];
     }
 
-    final placeholders = List.filled(sessionIds.length, '?').join(', ');
+    final sessionPlaceholders =
+        List.filled(sessionIds.length, '?').join(', ');
 
     final result = await db.rawQuery(
       '''
@@ -263,13 +243,13 @@ class ReportService {
       CROSS JOIN ${LectureSessionTable.tableName} ls
 
       LEFT JOIN ${AttendanceRecordTable.tableName} ar
-        ON ar.${AttendanceRecordTable.studentId} = s.id
+        ON ar.${AttendanceRecordTable.courseStudentId} = cs.id
         AND ar.${AttendanceRecordTable.lectureSessionId} = ls.id
 
       WHERE cs.${CourseStudentTable.courseId} = ?
         AND ls.${LectureSessionTable.courseId} = ?
         AND ls.${LectureSessionTable.id}
-            IN ($placeholders)
+            IN ($sessionPlaceholders)
 
       ORDER BY
         s.full_name ASC,
@@ -357,7 +337,7 @@ class ReportService {
         ON s.id = cs.${CourseStudentTable.studentId}
 
       LEFT JOIN ${AttendanceRecordTable.tableName} ar
-        ON ar.${AttendanceRecordTable.studentId} = s.id
+        ON ar.${AttendanceRecordTable.courseStudentId} = cs.id
         AND ar.${AttendanceRecordTable.lectureSessionId} = ls.id
 
       WHERE ls.${LectureSessionTable.id} = ?
@@ -417,11 +397,9 @@ class ReportService {
 
 class _CourseDetails {
   final String? levelName;
-  final String? academicSessionName;
 
   const _CourseDetails({
     required this.levelName,
-    required this.academicSessionName,
   });
 }
 

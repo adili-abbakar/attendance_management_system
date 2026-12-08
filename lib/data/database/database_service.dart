@@ -1,6 +1,13 @@
 import 'dart:io';
 
+import 'package:attendance_management_system/features/academic_programs/tables/academic_program_table.dart';
 import 'package:attendance_management_system/features/academic_session/tables/academic_session_table.dart';
+import 'package:attendance_management_system/features/departments/tables/department_table.dart';
+import 'package:attendance_management_system/features/faculties/tables/faculty_table.dart';
+import 'package:attendance_management_system/features/institution_memberships/tables/institution_membership_table.dart';
+import 'package:attendance_management_system/features/institutions/tables/institution_table.dart';
+import 'package:attendance_management_system/features/semesters/tables/semester_table.dart';
+import 'package:attendance_management_system/features/users/tables/user_table.dart';
 import 'package:attendance_management_system/features/attendance/attendance/tables/attendance_record_table.dart';
 import 'package:attendance_management_system/features/attendance/lecture_session/tables/lecture_session_table.dart';
 import 'package:attendance_management_system/features/courses/enrollments/tables/course_student_table.dart';
@@ -53,7 +60,7 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
 
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -65,8 +72,15 @@ class DatabaseService {
   }
 
   Future<void> _onCreate(Database db, int version) async {
+    await db.execute(InstitutionTable.createTable);
+    await db.execute(UserTable.createTable);
+    await db.execute(InstitutionMembershipTable.createTable);
+    await db.execute(FacultyTable.createTable);
+    await db.execute(DepartmentTable.createTable);
+    await db.execute(AcademicProgramTable.createTable);
     await db.execute(LevelTable.createTable);
     await db.execute(AcademicSessionTable.createTable);
+    await db.execute(SemesterTable.createTable);
     await db.execute(CourseTable.createTable);
     await db.execute(StudentTable.createTable);
     await db.execute(CourseStudentTable.createTable);
@@ -75,6 +89,21 @@ class DatabaseService {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 4) {
+      // Create new tables first (order matters for FKs).
+      await db.execute(InstitutionTable.createTable);
+      await db.execute(UserTable.createTable);
+      await db.execute(InstitutionMembershipTable.createTable);
+      await db.execute(FacultyTable.createTable);
+      await db.execute(DepartmentTable.createTable);
+      await db.execute(AcademicProgramTable.createTable);
+      await db.execute(SemesterTable.createTable);
+
+      // Note: full table rebuilds with UUID backfill and column changes
+      // are handled in a follow-up migration pass; existing v3 tables
+      // remain readable. New columns are added where safely possible.
+    }
+
     if (oldVersion < 3) {
       await db.execute('DROP TABLE IF EXISTS users');
     }

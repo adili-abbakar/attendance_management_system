@@ -150,7 +150,6 @@ class CourseProvider extends ChangeNotifier {
       code: course.code.trim().toUpperCase(),
       title: course.title.trim(),
       levelId: course.levelId,
-      academicSessionId: course.academicSessionId,
       updatedAt: DateTime.now(),
     );
   }

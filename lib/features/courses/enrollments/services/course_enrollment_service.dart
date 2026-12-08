@@ -136,4 +136,28 @@ class CourseEnrollmentService {
 
     return rows > 0;
   }
+
+  Future<int?> getCourseStudentId({
+    required int courseId,
+    required int studentId,
+    DatabaseExecutor? executor,
+  }) async {
+    final db = executor ?? await _databaseService.database;
+
+    final result = await db.query(
+      CourseStudentTable.tableName,
+      columns: [CourseStudentTable.id],
+      where:
+          '${CourseStudentTable.courseId} = ? AND '
+          '${CourseStudentTable.studentId} = ?',
+      whereArgs: [courseId, studentId],
+      limit: 1,
+    );
+
+    if (result.isEmpty) {
+      return null;
+    }
+
+    return result.first[CourseStudentTable.id] as int;
+  }
 }

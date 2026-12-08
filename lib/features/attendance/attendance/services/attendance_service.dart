@@ -1,3 +1,4 @@
+import 'package:attendance_management_system/core/utils/uuid_util.dart';
 import 'package:attendance_management_system/data/database/database_service.dart';
 import 'package:attendance_management_system/features/attendance/attendance/models/models.dart';
 import 'package:attendance_management_system/features/attendance/attendance/results/attendance_result.dart';
@@ -41,18 +42,44 @@ class AttendanceService {
     return maps.map(AttendanceRecord.fromMap).toList();
   }
 
+  Future<int?> _resolveCourseStudentId({
+    required int lectureSessionId,
+    required int studentId,
+  }) async {
+    final lectureSession =
+        await _lectureSessionService.getLectureSessionById(lectureSessionId);
+
+    if (lectureSession == null) {
+      return null;
+    }
+
+    return _courseEnrollmentService.getCourseStudentId(
+      courseId: lectureSession.courseId,
+      studentId: studentId,
+    );
+  }
+
   Future<AttendanceRecord?> getAttendanceRecord({
     required int lectureSessionId,
     required int studentId,
   }) async {
+    final courseStudentId = await _resolveCourseStudentId(
+      lectureSessionId: lectureSessionId,
+      studentId: studentId,
+    );
+
+    if (courseStudentId == null) {
+      return null;
+    }
+
     final db = await _databaseService.database;
 
     final maps = await db.query(
       AttendanceRecordTable.tableName,
       where:
           '${AttendanceRecordTable.lectureSessionId} = ? AND '
-          '${AttendanceRecordTable.studentId} = ?',
-      whereArgs: [lectureSessionId, studentId],
+          '${AttendanceRecordTable.courseStudentId} = ?',
+      whereArgs: [lectureSessionId, courseStudentId],
       limit: 1,
     );
 
@@ -163,11 +190,30 @@ class AttendanceService {
       );
     }
 
-    final record = AttendanceRecord(
+    final courseStudentId = await _resolveCourseStudentId(
       lectureSessionId: lectureSessionId,
       studentId: studentId,
+    );
+
+    if (courseStudentId == null) {
+      return AttendanceResult.failure(
+        status: AttendanceResultStatus.studentNotEnrolled,
+        message:
+            'This student is not enrolled in this course for the lecture session semester.',
+        student: student,
+      );
+    }
+
+    final now = DateTime.now();
+
+    final record = AttendanceRecord(
+      uuid: UuidUtil.generate(),
+      courseStudentId: courseStudentId,
+      lectureSessionId: lectureSessionId,
       status: AttendanceRecordStatus.present,
-      scannedAt: DateTime.now(),
+      scannedAt: now,
+      createdAt: now,
+      updatedAt: now,
     );
 
     final db = await _databaseService.database;
@@ -230,17 +276,26 @@ class AttendanceService {
       late AttendanceRecord savedRecord;
 
       await db.transaction((txn) async {
-        final attendanceMaps = await txn.query(
-          AttendanceRecordTable.tableName,
-          where:
-              '${AttendanceRecordTable.lectureSessionId} = ? AND '
-              '${AttendanceRecordTable.studentId} = ?',
-          whereArgs: [lectureSessionId, studentId],
-          limit: 1,
+        final courseStudentId =
+            await _courseEnrollmentService.getCourseStudentId(
+          courseId: lectureSession.courseId,
+          studentId: studentId,
+          executor: txn,
         );
 
-        if (attendanceMaps.isNotEmpty) {
-          throw _AlreadyAttendedException();
+        if (courseStudentId != null) {
+          final existing = await txn.query(
+            AttendanceRecordTable.tableName,
+            where:
+                '${AttendanceRecordTable.lectureSessionId} = ? AND '
+                '${AttendanceRecordTable.courseStudentId} = ?',
+            whereArgs: [lectureSessionId, courseStudentId],
+            limit: 1,
+          );
+
+          if (existing.isNotEmpty) {
+            throw _AlreadyAttendedException();
+          }
         }
 
         final enrollmentIds = await _courseEnrollmentService
@@ -249,10 +304,10 @@ class AttendanceService {
             ], executor: txn);
 
         if (!enrollmentIds.contains(studentId)) {
-          final enrollment = CourseStudent(
+          final enrollment = CourseStudent.create(
             courseId: lectureSession.courseId,
             studentId: studentId,
-            createdAt: DateTime.now(),
+            semesterId: lectureSession.semesterId,
           );
 
           await _courseEnrollmentService.enrollStudent(
@@ -261,11 +316,27 @@ class AttendanceService {
           );
         }
 
-        final record = AttendanceRecord(
-          lectureSessionId: lectureSessionId,
+        final resolvedCourseStudentId =
+            await _courseEnrollmentService.getCourseStudentId(
+          courseId: lectureSession.courseId,
           studentId: studentId,
+          executor: txn,
+        );
+
+        if (resolvedCourseStudentId == null) {
+          throw Exception('Failed to resolve course student record.');
+        }
+
+        final now = DateTime.now();
+
+        final record = AttendanceRecord(
+          uuid: UuidUtil.generate(),
+          courseStudentId: resolvedCourseStudentId,
+          lectureSessionId: lectureSessionId,
           status: AttendanceRecordStatus.present,
-          scannedAt: DateTime.now(),
+          scannedAt: now,
+          createdAt: now,
+          updatedAt: now,
         );
 
         final data = record.toMap()..remove(AttendanceRecordTable.id);
@@ -334,10 +405,10 @@ class AttendanceService {
       );
 
       if (!isEnrolled) {
-        final enrollment = CourseStudent(
+        final enrollment = CourseStudent.create(
           courseId: lectureSession.courseId,
           studentId: studentId,
-          createdAt: DateTime.now(),
+          semesterId: lectureSession.semesterId,
         );
 
         await _courseEnrollmentService.enrollStudent(enrollment);
@@ -425,6 +496,20 @@ class AttendanceService {
       );
     }
 
+    final courseStudentId = await _courseEnrollmentService.getCourseStudentId(
+      courseId: course.id!,
+      studentId: student.id!,
+    );
+
+    if (courseStudentId == null) {
+      return AttendanceVerificationResult(
+        status: AttendanceVerificationResultStatus.studentNotEnrolled,
+        student: student,
+        message:
+            'This student has no enrollment record for the selected course.',
+      );
+    }
+
     final db = await _databaseService.database;
 
     final result = await db.rawQuery(
@@ -439,7 +524,7 @@ class AttendanceService {
     LEFT JOIN ${AttendanceRecordTable.tableName} ar
       ON ar.${AttendanceRecordTable.lectureSessionId} =
          ls.${LectureSessionTable.id}
-      AND ar.${AttendanceRecordTable.studentId} = ?
+      AND ar.${AttendanceRecordTable.courseStudentId} = ?
 
     WHERE ls.${LectureSessionTable.courseId} = ?
 
@@ -447,7 +532,7 @@ class AttendanceService {
       ls.${LectureSessionTable.lectureDate} ASC,
       ls.${LectureSessionTable.sessionNumber} ASC
     ''',
-      [student.id!, course.id!],
+      [courseStudentId, course.id!],
     );
 
     final sessions = result.map((row) {

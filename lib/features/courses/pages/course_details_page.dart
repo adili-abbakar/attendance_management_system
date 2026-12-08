@@ -82,7 +82,7 @@ class _CourseDetailsPageState extends State<CourseDetailsPage> {
       builder: (_) => ChangeNotifierProvider(
         create: (context) =>
             CourseStudentImportProvider(context.read<StudentProvider>()),
-        child: ImportCourseStudentsDialog(courseId: course.id!),
+        child: ImportCourseStudentsDialog(courseId: course.id!, semesterId: 1),
       ),
     );
 
@@ -97,6 +97,7 @@ class _CourseDetailsPageState extends State<CourseDetailsPage> {
       builder: (_) => ChangeNotifierProvider(
         create: (_) => AddCourseStudentsProvider(
           courseId: widget.course.id!,
+          semesterId: 1,
           studentService: StudentService.instance,
         )..loadStudents(),
         child: AddCourseStudentsDialog(courseId: widget.course.id!),

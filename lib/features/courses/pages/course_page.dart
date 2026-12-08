@@ -1,17 +1,15 @@
 import 'package:attendance_management_system/core/dialogs/delete_confirmation_dialog.dart';
 import 'package:attendance_management_system/core/widgets/app_bar_widget.dart';
 import 'package:attendance_management_system/core/widgets/app_drawer.dart';
+import 'package:attendance_management_system/core/utils/uuid_util.dart';
 import 'package:attendance_management_system/core/widgets/empty_state.dart';
-import 'package:attendance_management_system/features/academic_session/models/academic_session.dart';
 
 import 'package:attendance_management_system/features/courses/models/course.dart';
 import 'package:attendance_management_system/features/courses/pages/course_details_page.dart';
 import 'package:attendance_management_system/features/courses/providers/course_details_provider.dart';
 import 'package:attendance_management_system/features/levels/models/level.dart';
-import 'package:attendance_management_system/features/academic_session/providers/academic_session_provider.dart';
 import 'package:attendance_management_system/features/courses/providers/course_provider.dart';
 import 'package:attendance_management_system/features/levels/providers/level_provider.dart';
-import 'package:attendance_management_system/features/academic_session/dialogs/academic_session_form_dialog.dart';
 import 'package:attendance_management_system/features/courses/dialogs/course_form_dialog.dart';
 import 'package:attendance_management_system/features/levels/dialogs/level_form_dialog.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +41,6 @@ class _CoursePageState extends State<CoursePage> {
 
   Future<void> _showCreateCourseDialog() async {
     final levelProvider = context.read<LevelProvider>();
-    final academicProvider = context.read<AcademicSessionProvider>();
     final courseProvider = context.read<CourseProvider>();
 
     await showDialog(
@@ -56,6 +53,7 @@ class _CoursePageState extends State<CoursePage> {
               onSave: (name) async {
                 return levelProvider.createLevel(
                   Level(
+                    uuid: UuidUtil.generate(),
                     name: name,
                     createdAt: DateTime.now(),
                     updatedAt: DateTime.now(),
@@ -67,40 +65,18 @@ class _CoursePageState extends State<CoursePage> {
 
           await levelProvider.loadLevels();
         },
-        onAddAcademicSession: () async {
-          await showDialog(
-            context: context,
-            builder: (_) => AcademicSessionFormDialog(
-              onSave: (name) async {
-                return academicProvider.createAcademicSession(
-                  AcademicSession(
-                    name: name,
-                    createdAt: DateTime.now(),
-                    updatedAt: DateTime.now(),
-                  ),
-                );
-              },
-            ),
-          );
-
-          await academicProvider.loadAcademicSessions();
-        },
         onSave:
             (
               String code,
               String title,
               int levelId,
-              int semester,
-              int academicSessionId,
             ) async {
               return courseProvider.createCourse(
                 Course(
+                  uuid: '',
                   code: code,
                   title: title,
                   levelId: levelId,
-                  academicSessionId: academicSessionId,
-                  semester: semester,
-
                   isActive: true,
                   createdAt: DateTime.now(),
                   updatedAt: DateTime.now(),
@@ -113,7 +89,6 @@ class _CoursePageState extends State<CoursePage> {
 
   Future<void> _showEditCourseDialog(Course course) async {
     final levelProvider = context.read<LevelProvider>();
-    final academicProvider = context.read<AcademicSessionProvider>();
     final courseProvider = context.read<CourseProvider>();
 
     await showDialog(
@@ -122,8 +97,6 @@ class _CoursePageState extends State<CoursePage> {
         initialCode: course.code,
         initialTitle: course.title,
         initialLevelId: course.levelId,
-        initialSemester: course.semester,
-        initialAcademicSessionId: course.academicSessionId,
         onAddLevel: () async {
           await showDialog(
             context: context,
@@ -131,6 +104,7 @@ class _CoursePageState extends State<CoursePage> {
               onSave: (name) async {
                 return levelProvider.createLevel(
                   Level(
+                    uuid: UuidUtil.generate(),
                     name: name,
                     createdAt: DateTime.now(),
                     updatedAt: DateTime.now(),
@@ -142,40 +116,18 @@ class _CoursePageState extends State<CoursePage> {
 
           await levelProvider.loadLevels();
         },
-        onAddAcademicSession: () async {
-          await showDialog(
-            context: context,
-            builder: (_) => AcademicSessionFormDialog(
-              onSave: (name) async {
-                return academicProvider.createAcademicSession(
-                  AcademicSession(
-                    name: name,
-                    createdAt: DateTime.now(),
-                    updatedAt: DateTime.now(),
-                  ),
-                );
-              },
-            ),
-          );
-
-          await academicProvider.loadAcademicSessions();
-        },
 
         onSave:
             (
               String code,
               String title,
               int levelId,
-              int semester,
-              int academicSessionId,
             ) async {
               return courseProvider.updateCourse(
                 course.copyWith(
                   code: code,
                   title: title,
                   levelId: levelId,
-                  semester: semester,
-                  academicSessionId: academicSessionId,
                 ),
               );
             },
@@ -246,9 +198,7 @@ class _CoursePageState extends State<CoursePage> {
                                   code: course.code,
                                   title: course.title,
                                   level: course.levelName ?? '-',
-                                  semester: course.semester,
-                                  session: course.academicSessionName ?? '-',
-                                  studentCount: course.studentCount,
+                                  studentCount: course.studentCount ?? 0,
                                   onTap: () {
                                     Navigator.push(
                                       context,

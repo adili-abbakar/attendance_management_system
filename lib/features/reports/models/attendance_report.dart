@@ -6,8 +6,6 @@ class AttendanceReport {
   final String? courseCode;
   final String? courseTitle;
   final String? levelName;
-  final String? academicSessionName;
-  final int? semester;
 
   final DateTime? startDate;
   final DateTime? endDate;
@@ -25,8 +23,6 @@ class AttendanceReport {
     this.courseCode,
     this.courseTitle,
     this.levelName,
-    this.academicSessionName,
-    this.semester,
     this.startDate,
     this.endDate,
     required this.generatedAt,
@@ -51,8 +47,6 @@ class AttendanceReport {
     String? courseCode,
     String? courseTitle,
     String? levelName,
-    String? academicSessionName,
-    int? semester,
     DateTime? startDate,
     DateTime? endDate,
     DateTime? generatedAt,
@@ -67,8 +61,6 @@ class AttendanceReport {
       courseCode: courseCode ?? this.courseCode,
       courseTitle: courseTitle ?? this.courseTitle,
       levelName: levelName ?? this.levelName,
-      academicSessionName: academicSessionName ?? this.academicSessionName,
-      semester: semester ?? this.semester,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       generatedAt: generatedAt ?? this.generatedAt,

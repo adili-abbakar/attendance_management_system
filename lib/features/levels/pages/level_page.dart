@@ -1,4 +1,5 @@
 import 'package:attendance_management_system/core/dialogs/delete_confirmation_dialog.dart';
+import 'package:attendance_management_system/core/utils/uuid_util.dart';
 import 'package:attendance_management_system/core/widgets/app_bar_widget.dart';
 import 'package:attendance_management_system/core/widgets/app_drawer.dart';
 import 'package:attendance_management_system/features/levels/models/level.dart';
@@ -35,6 +36,7 @@ class _LevelPageState extends State<LevelPage> {
         onSave: (name) async {
           return context.read<LevelProvider>().createLevel(
             Level(
+              uuid: UuidUtil.generate(),
               name: name,
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),

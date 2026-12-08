@@ -155,6 +155,8 @@ class LectureSessionHelper {
       builder: (_) => LectureSessionFormDialog(
         courseId: courseId,
         initialSession: lectureSession,
+        semesterId: lectureSession.semesterId,
+        institutionMembershipId: lectureSession.institutionMembershipId,
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:attendance_management_system/core/dialogs/app_form_dialog.dart';
 import 'package:attendance_management_system/core/responsive/app_responsive.dart';
-import 'package:attendance_management_system/features/academic_session/providers/academic_session_provider.dart';
 import 'package:attendance_management_system/features/levels/providers/level_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,28 +10,20 @@ class CourseFormDialog extends StatefulWidget {
     this.initialCode,
     this.initialTitle,
     this.initialLevelId,
-    this.initialSemester,
-    this.initialAcademicSessionId,
     required this.onSave,
     required this.onAddLevel,
-    required this.onAddAcademicSession,
   });
 
   final String? initialCode;
   final String? initialTitle;
   final int? initialLevelId;
-  final int? initialSemester;
-  final int? initialAcademicSessionId;
 
   final Future<void> Function() onAddLevel;
-  final Future<void> Function() onAddAcademicSession;
 
   final Future<bool> Function(
     String code,
     String title,
     int levelId,
-    int semester,
-    int academicSessionId,
   )
   onSave;
 
@@ -49,8 +40,6 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
   late final TextEditingController _titleController;
 
   late int _levelId;
-  late int _semester;
-  late int _academicSessionId;
 
   bool _isSaving = false;
   String? _generalError;
@@ -64,17 +53,13 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
     _titleController = TextEditingController(text: widget.initialTitle ?? '');
 
     _levelId = widget.initialLevelId ?? 0;
-    _semester = widget.initialSemester ?? 1;
-    _academicSessionId = widget.initialAcademicSessionId ?? 0;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
 
       final levelProvider = context.read<LevelProvider>();
-      final academicProvider = context.read<AcademicSessionProvider>();
 
       await levelProvider.loadLevels();
-      await academicProvider.loadAcademicSessions();
     });
   }
 
@@ -101,13 +86,6 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
       return;
     }
 
-    if (_academicSessionId == 0) {
-      setState(() {
-        _generalError = 'Please select an academic session.';
-      });
-      return;
-    }
-
     setState(() {
       _isSaving = true;
       _generalError = null;
@@ -117,8 +95,6 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
       _codeController.text.trim(),
       _titleController.text.trim(),
       _levelId,
-      _semester,
-      _academicSessionId,
     );
 
     if (!mounted) return;
@@ -130,8 +106,7 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
 
     setState(() {
       _generalError =
-          'This course already exists for the selected level, '
-          'semester and academic session.';
+          'This course already exists for the selected level.';
       _isSaving = false;
     });
   }
@@ -148,35 +123,16 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
     await levelProvider.loadLevels();
   }
 
-  Future<void> _addAcademicSession() async {
-    if (_isSaving) return;
-
-    final academicProvider = context.read<AcademicSessionProvider>();
-
-    await widget.onAddAcademicSession();
-
-    if (!mounted) return;
-
-    await academicProvider.loadAcademicSessions();
-  }
-
   @override
   Widget build(BuildContext context) {
     final r = AppResponsive.of(context);
 
     final levelProvider = context.watch<LevelProvider>();
-    final sessionProvider = context.watch<AcademicSessionProvider>();
 
     final levels = levelProvider.levels;
-    final sessions = sessionProvider.academicSessions;
 
     if (levels.isNotEmpty && !levels.any((level) => level.id == _levelId)) {
       _levelId = levels.first.id!;
-    }
-
-    if (sessions.isNotEmpty &&
-        !sessions.any((session) => session.id == _academicSessionId)) {
-      _academicSessionId = sessions.first.id!;
     }
 
     return AppFormDialog(
@@ -200,16 +156,6 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
         _buildLevelField(r, levels),
 
         _buildAddLevelButton(r),
-
-        SizedBox(height: r.spacingM),
-
-        _buildSemesterField(r),
-
-        SizedBox(height: r.spacingM),
-
-        _buildAcademicSessionField(r, sessions),
-
-        _buildAddAcademicSessionButton(r),
       ],
     );
   }
@@ -310,106 +256,6 @@ class _CourseFormDialogState extends State<CourseFormDialog> {
         onPressed: _isSaving ? null : _addLevel,
         icon: Icon(Icons.add_rounded, size: r.buttonIcon),
         label: Text('Add New Level', style: TextStyle(fontSize: r.body)),
-      ),
-    );
-  }
-
-  Widget _buildSemesterField(AppResponsive r) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return DropdownMenu<int>(
-          width: constraints.maxWidth,
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: _semester,
-          enabled: !_isSaving,
-
-          label: const Text('Semester'),
-
-          leadingIcon: Icon(Icons.calendar_month_outlined, size: r.iconMedium),
-
-          textStyle: TextStyle(fontSize: r.body),
-
-          dropdownMenuEntries: const [
-            DropdownMenuEntry<int>(value: 1, label: '1st Semester'),
-            DropdownMenuEntry<int>(value: 2, label: '2nd Semester'),
-          ],
-
-          onSelected: _isSaving
-              ? null
-              : (value) {
-                  if (value == null) return;
-
-                  setState(() {
-                    _semester = value;
-                  });
-                },
-        );
-      },
-    );
-  }
-
-  Widget _buildAcademicSessionField(AppResponsive r, List sessions) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return DropdownMenu<int>(
-          width: constraints.maxWidth,
-          expandedInsets: EdgeInsets.zero,
-          initialSelection: sessions.isEmpty ? null : _academicSessionId,
-          enabled: !_isSaving,
-
-          label: const Text('Academic Session'),
-
-          leadingIcon: Icon(Icons.school_rounded, size: r.iconMedium),
-
-          textStyle: TextStyle(fontSize: r.body),
-
-          menuHeight: 300,
-
-          dropdownMenuEntries: sessions
-              .map(
-                (session) => DropdownMenuEntry<int>(
-                  value: session.id,
-                  label: session.name,
-                  style: ButtonStyle(
-                    textStyle: WidgetStatePropertyAll(
-                      TextStyle(fontSize: r.body),
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
-
-          onSelected: _isSaving
-              ? null
-              : (value) {
-                  if (value == null) return;
-
-                  setState(() {
-                    _academicSessionId = value;
-                  });
-                },
-        );
-      },
-    );
-  }
-
-  Widget _buildAddAcademicSessionButton(AppResponsive r) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton.icon(
-        style: TextButton.styleFrom(
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.symmetric(
-            horizontal: r.spacingXS,
-            vertical: r.spacingXS,
-          ),
-        ),
-        onPressed: _isSaving ? null : _addAcademicSession,
-        icon: Icon(Icons.add_rounded, size: r.buttonIcon),
-        label: Text(
-          'Add New Academic Session',
-          style: TextStyle(fontSize: r.body),
-        ),
       ),
     );
   }

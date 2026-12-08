@@ -1,4 +1,5 @@
 import 'package:attendance_management_system/core/dialogs/delete_confirmation_dialog.dart';
+import 'package:attendance_management_system/core/utils/uuid_util.dart';
 import 'package:attendance_management_system/core/widgets/app_bar_widget.dart';
 import 'package:attendance_management_system/core/widgets/app_drawer.dart';
 import 'package:attendance_management_system/features/academic_session/dialogs/academic_session_form_dialog.dart';
@@ -46,6 +47,7 @@ class _AcademicSessionPageState extends State<AcademicSessionPage> {
         onSave: (name) async {
           return context.read<AcademicSessionProvider>().createAcademicSession(
             AcademicSession(
+              uuid: UuidUtil.generate(),
               name: name,
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),

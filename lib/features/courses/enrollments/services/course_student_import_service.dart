@@ -64,6 +64,7 @@ class CourseStudentImportService {
   Future<CourseStudentImportSummary> importStudents(
     List<Student> students,
     int courseId,
+    int semesterId,
   ) async {
     if (students.isEmpty) {
       return const CourseStudentImportSummary(
@@ -115,10 +116,10 @@ class CourseStudentImportService {
         }
 
         enrollments.add(
-          CourseStudent(
+          CourseStudent.create(
             courseId: courseId,
             studentId: currentStudent.id!,
-            createdAt: DateTime.now(),
+            semesterId: semesterId,
           ),
         );
 

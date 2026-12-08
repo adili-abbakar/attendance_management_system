@@ -5,9 +5,17 @@ import 'package:attendance_management_system/features/students/results/student_r
 import 'package:flutter/material.dart';
 
 class StudentFormDialog extends StatefulWidget {
-  const StudentFormDialog({super.key, this.student, required this.onSave});
+  const StudentFormDialog({
+    super.key,
+    this.student,
+    this.institutionId,
+    this.academicProgramId,
+    required this.onSave,
+  });
 
   final Student? student;
+  final int? institutionId;
+  final int? academicProgramId;
 
   final Future<StudentResult> Function(Student student) onSave;
 
@@ -56,29 +64,49 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
 
     final now = DateTime.now();
 
-    final student = Student(
-      id: widget.student?.id,
-      admissionNumber: _admissionNumberController.text.trim(),
-      fullName: _nameController.text.trim(),
-      createdAt: widget.student?.createdAt ?? now,
-      updatedAt: now,
-    );
+    StudentResult? result;
 
-    final result = await widget.onSave(student);
+    if (widget.student != null) {
+      final student = widget.student!.copyWith(
+        admissionNumber: _admissionNumberController.text.trim(),
+        fullName: _nameController.text.trim(),
+        updatedAt: now,
+      );
+
+      result = await widget.onSave(student);
+    } else {
+      if (widget.institutionId == null || widget.academicProgramId == null) {
+        setState(() {
+          _isSaving = false;
+          _generalError =
+              'Institution and Academic Program must be selected before adding a student.';
+        });
+        return;
+      }
+
+      final student = Student.create(
+        admissionNumber: _admissionNumberController.text.trim(),
+        fullName: _nameController.text.trim(),
+        institutionId: widget.institutionId!,
+        academicProgramId: widget.academicProgramId!,
+      );
+
+      result = await widget.onSave(student);
+    }
 
     if (!mounted) return;
 
-    if (result.success) {
-      Navigator.pop(context, result.student);
+    if (!result.success) {
+      setState(() {
+        _generalError =
+            result!.admissionNumberError ??
+            'A student with this admission number already exists.';
+        _isSaving = false;
+      });
       return;
     }
 
-    setState(() {
-      _generalError =
-          result.admissionNumberError ??
-          'A student with this admission number already exists.';
-      _isSaving = false;
-    });
+    Navigator.pop(context, result.student);
   }
 
   @override

@@ -6,8 +6,6 @@ class CourseCard extends StatelessWidget {
     required this.code,
     required this.title,
     required this.level,
-    required this.semester,
-    required this.session,
     required this.studentCount,
     required this.onTap,
     required this.onEdit,
@@ -17,8 +15,6 @@ class CourseCard extends StatelessWidget {
   final String code;
   final String title;
   final String level;
-  final int semester;
-  final String session;
   final int studentCount;
 
   final VoidCallback onTap;
@@ -63,22 +59,6 @@ class CourseCard extends StatelessWidget {
                 icon: Icons.school_outlined,
                 label: 'Level',
                 value: level,
-              ),
-
-              const SizedBox(height: 6),
-
-              _InfoRow(
-                icon: Icons.menu_book_outlined,
-                label: 'Semester',
-                value: semester == 1 ? 'First Semester' : 'Second Semester',
-              ),
-
-              const SizedBox(height: 6),
-
-              _InfoRow(
-                icon: Icons.calendar_today_outlined,
-                label: 'Session',
-                value: session,
               ),
 
               const SizedBox(height: 6),

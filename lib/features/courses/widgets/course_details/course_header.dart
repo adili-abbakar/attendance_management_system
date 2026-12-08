@@ -53,31 +53,23 @@ class CourseHeader extends StatelessWidget {
 
                   const SizedBox(height: 12),
 
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _InfoChip(
-                        icon: Icons.school_outlined,
-                        label: course.levelName ?? '-',
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _InfoChip(
+                            icon: Icons.school_outlined,
+                            label: course.levelName ?? '-',
+                          ),
+                          _InfoChip(
+                            icon: course.isActive
+                                ? Icons.check_circle_outline
+                                : Icons.cancel_outlined,
+                            label: course.isActive ? 'Active' : 'Inactive',
+                            color: course.isActive ? Colors.green : Colors.red,
+                          ),
+                        ],
                       ),
-                      _InfoChip(
-                        icon: Icons.calendar_today_outlined,
-                        label: 'Semester ${course.semester}',
-                      ),
-                      _InfoChip(
-                        icon: Icons.event_note_outlined,
-                        label: course.academicSessionName ?? '-',
-                      ),
-                      _InfoChip(
-                        icon: course.isActive
-                            ? Icons.check_circle_outline
-                            : Icons.cancel_outlined,
-                        label: course.isActive ? 'Active' : 'Inactive',
-                        color: course.isActive ? Colors.green : Colors.red,
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),

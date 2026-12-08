@@ -8,10 +8,12 @@ import 'package:flutter/material.dart';
 class AddCourseStudentsProvider extends ChangeNotifier {
   AddCourseStudentsProvider({
     required this.courseId,
+    required this.semesterId,
     required StudentService studentService,
   }) : _studentService = studentService;
 
   final int courseId;
+  final int semesterId;
 
   final StudentService _studentService;
 
@@ -131,12 +133,14 @@ class AddCourseStudentsProvider extends ChangeNotifier {
       return 0;
     }
 
-    final now = DateTime.now();
-
     final enrollments = _selectedStudentIds
         .map(
           (id) =>
-              CourseStudent(courseId: courseId, studentId: id, createdAt: now),
+              CourseStudent.create(
+                courseId: courseId,
+                studentId: id,
+                semesterId: semesterId,
+              ),
         )
         .toList();
 
@@ -189,10 +193,10 @@ class AddCourseStudentsProvider extends ChangeNotifier {
         return result;
       }
 
-      final enrollment = CourseStudent(
+      final enrollment = CourseStudent.create(
         courseId: courseId,
         studentId: result.student!.id!,
-        createdAt: DateTime.now(),
+        semesterId: semesterId,
       );
 
       await CourseEnrollmentService.instance.enrollStudent(enrollment);

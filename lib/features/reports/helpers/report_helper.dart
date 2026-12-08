@@ -16,11 +16,11 @@ class ReportHelper {
     );
 
     final academicSession = _sanitizeFileName(
-      report.academicSessionName ?? '',
-      fallback: 'Academic_Session',
+      '',
+      fallback: 'Attendance',
     );
 
-    return '${courseCode}_${academicSession}_Attendance_Report.xlsx';
+    return '${courseCode}_${academicSession}_Report.xlsx';
   }
 
   static String _sanitizeFileName(String value, {required String fallback}) {

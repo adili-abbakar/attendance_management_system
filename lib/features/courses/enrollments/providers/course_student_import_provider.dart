@@ -33,6 +33,7 @@ class CourseStudentImportProvider extends ChangeNotifier {
   Future<StudentImportResult> validateImport(
     PlatformFile file,
     int courseId,
+    int semesterId,
   ) async {
     _isImporting = true;
     _preview = null;
@@ -65,7 +66,10 @@ class CourseStudentImportProvider extends ChangeNotifier {
     }
   }
 
-  Future<CourseStudentImportSummary> confirmImport(int courseId) async {
+  Future<CourseStudentImportSummary> confirmImport(
+    int courseId,
+    int semesterId,
+  ) async {
     _isImporting = true;
 
     notifyListeners();
@@ -74,6 +78,7 @@ class CourseStudentImportProvider extends ChangeNotifier {
       final summary = await CourseStudentImportService.instance.importStudents(
         _studentsToImport,
         courseId,
+        semesterId,
       );
 
       await _studentProvider.loadStudents();

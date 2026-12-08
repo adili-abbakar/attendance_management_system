@@ -1,5 +1,6 @@
 import 'package:attendance_management_system/core/dialogs/app_form_dialog.dart';
 import 'package:attendance_management_system/core/responsive/app_responsive.dart';
+import 'package:attendance_management_system/core/utils/uuid_util.dart';
 import 'package:attendance_management_system/features/attendance/lecture_session/models/lecture_session.dart';
 import 'package:attendance_management_system/features/attendance/lecture_session/providers/lecture_session_provider.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +11,14 @@ class LectureSessionFormDialog extends StatefulWidget {
     super.key,
     required this.courseId,
     this.initialSession,
+    this.semesterId,
+    this.institutionMembershipId,
   });
 
   final int courseId;
   final LectureSession? initialSession;
+  final int? semesterId;
+  final int? institutionMembershipId;
 
   bool get isEditing => initialSession != null;
 
@@ -100,9 +105,23 @@ class _LectureSessionFormDialogState extends State<LectureSessionFormDialog> {
     final now = DateTime.now();
     final existing = widget.initialSession;
 
+    if (!widget.isEditing) {
+      if (widget.semesterId == null || widget.institutionMembershipId == null) {
+        setState(() {
+          _generalError =
+              'Semester and lecturer membership are required to create a lecture session.';
+        });
+        return;
+      }
+    }
+
     final lectureSession = LectureSession(
       id: existing?.id,
+      uuid: existing?.uuid ?? UuidUtil.generate(),
       courseId: widget.courseId,
+      semesterId: widget.semesterId ?? existing!.semesterId,
+      institutionMembershipId:
+          widget.institutionMembershipId ?? existing!.institutionMembershipId,
       sessionNumber: existing?.sessionNumber ?? 1,
       weekNumber: int.parse(_weekController.text.trim()),
       lectureDate: DateTime(

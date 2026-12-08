@@ -4,11 +4,12 @@ import 'package:attendance_management_system/features/students/import/results/st
 import 'package:attendance_management_system/features/students/import/utils/header_mapper.dart';
 import 'package:attendance_management_system/features/students/services/student_service.dart';
 import 'package:attendance_management_system/features/students/tables/student_table.dart';
+import 'package:attendance_management_system/features/academic_programs/tables/academic_program_table.dart';
+import 'package:attendance_management_system/features/students/models/student.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 
 import 'package:attendance_management_system/features/students/import/results/student_import_result.dart';
-import 'package:attendance_management_system/features/students/models/student.dart';
 import 'package:csv/csv.dart';
 import 'package:excel_plus/excel_plus.dart';
 import 'package:sqflite/sqflite.dart';
@@ -55,7 +56,30 @@ class StudentImportService {
     return PickFileResult(file: file);
   }
 
-  Future<StudentImportResult> _readCsv(PlatformFile file) async {
+  Future<Map<String, int>> _loadProgrammeNameMap() async {
+    final db = await DatabaseService.instance.database;
+
+    final result = await db.query(
+      AcademicProgramTable.tableName,
+      columns: [
+        AcademicProgramTable.id,
+        AcademicProgramTable.name,
+      ],
+    );
+
+    return {
+      for (final row in result)
+        (row[AcademicProgramTable.name] as String).toLowerCase().trim():
+            row[AcademicProgramTable.id] as int,
+    };
+  }
+
+  Future<StudentImportResult> _readCsv(
+    PlatformFile file, {
+    int? institutionId,
+    int? academicProgramId,
+    Map<String, int>? programmeNameMap,
+  }) async {
     if (file.path == null) {
       return const StudentImportResult(
         success: false,
@@ -81,7 +105,12 @@ class StudentImportService {
         } catch (_) {}
       }
 
-      return _convertRows(rows);
+      return _convertRows(
+        rows,
+        institutionId: institutionId,
+        academicProgramId: academicProgramId,
+        programmeNameMap: programmeNameMap,
+      );
     } catch (_) {
       return const StudentImportResult(
         success: false,
@@ -90,7 +119,12 @@ class StudentImportService {
     }
   }
 
-  Future<StudentImportResult> _readExcel(PlatformFile file) async {
+  Future<StudentImportResult> _readExcel(
+    PlatformFile file, {
+    int? institutionId,
+    int? academicProgramId,
+    Map<String, int>? programmeNameMap,
+  }) async {
     if (file.path == null) {
       return const StudentImportResult(
         success: false,
@@ -116,7 +150,12 @@ class StudentImportService {
           .map((row) => row.map((cell) => cell?.value).toList())
           .toList();
 
-      return _convertRows(rows);
+      return _convertRows(
+        rows,
+        institutionId: institutionId,
+        academicProgramId: academicProgramId,
+        programmeNameMap: programmeNameMap,
+      );
     } catch (_) {
       return const StudentImportResult(
         success: false,
@@ -125,7 +164,12 @@ class StudentImportService {
     }
   }
 
-  StudentImportResult _convertRows(List<List<dynamic>> rows) {
+  StudentImportResult _convertRows(
+    List<List<dynamic>> rows, {
+    int? institutionId,
+    int? academicProgramId,
+    Map<String, int>? programmeNameMap,
+  }) {
     if (rows.isEmpty) {
       return const StudentImportResult(
         success: false,
@@ -133,10 +177,20 @@ class StudentImportService {
       );
     }
 
+    if (institutionId == null || academicProgramId == null) {
+      return const StudentImportResult(
+        success: false,
+        error:
+            'Institution and Academic Program must be selected before importing students.',
+      );
+    }
+
     final headers = rows.first;
     final admissionIndex = HeaderMapper.findAdmissionNumberColumn(headers);
 
     final fullNameIndex = HeaderMapper.findFullNameColumn(headers);
+
+    final programIndex = HeaderMapper.findAcademicProgramColumn(headers);
 
     if (admissionIndex == null) {
       return const StudentImportResult(
@@ -179,12 +233,24 @@ class StudentImportService {
         continue;
       }
 
+      final rowProgramId = _resolveProgramId(
+        programIndex != null && row.length > programIndex
+            ? row[programIndex]
+            : null,
+        programmeNameMap,
+        academicProgramId,
+      );
+
+      if (rowProgramId == null) {
+        continue;
+      }
+
       students.add(
-        Student(
+        Student.create(
           admissionNumber: admissionNumber,
           fullName: fullName,
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
+          institutionId: institutionId,
+          academicProgramId: rowProgramId,
         ),
       );
     }
@@ -196,15 +262,63 @@ class StudentImportService {
     );
   }
 
-  Future<StudentImportResult> readStudents(PlatformFile file) async {
+  int? _resolveProgramId(
+    dynamic programValue,
+    Map<String, int>? programmeNameMap,
+    int? defaultProgramId,
+  ) {
+    if (programValue == null) return defaultProgramId;
+
+    final text = _cellValue(programValue);
+    if (text.isEmpty) return defaultProgramId;
+
+    if (programmeNameMap != null) {
+      final resolved = programmeNameMap[text.toLowerCase().trim()];
+      if (resolved != null) return resolved;
+    }
+
+    return null;
+  }
+
+  Future<StudentImportResult> readStudents(
+    PlatformFile file, {
+    int? institutionId,
+    int? academicProgramId,
+  }) async {
+    if (institutionId == null || academicProgramId == null) {
+      return const StudentImportResult(
+        success: false,
+        error:
+            'Institution and Academic Program must be selected before importing students.',
+      );
+    }
+
+    Map<String, int>? programmeNameMap;
+
+    try {
+      programmeNameMap = await _loadProgrammeNameMap();
+    } catch (_) {
+      programmeNameMap = null;
+    }
+
     final extension = file.extension?.toLowerCase();
 
     switch (extension) {
       case 'csv':
-        return _readCsv(file);
+        return _readCsv(
+          file,
+          institutionId: institutionId,
+          academicProgramId: academicProgramId,
+          programmeNameMap: programmeNameMap,
+        );
 
       case 'xlsx':
-        return _readExcel(file);
+        return _readExcel(
+          file,
+          institutionId: institutionId,
+          academicProgramId: academicProgramId,
+          programmeNameMap: programmeNameMap,
+        );
 
       default:
         return const StudentImportResult(

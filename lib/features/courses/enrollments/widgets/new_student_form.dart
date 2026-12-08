@@ -3,9 +3,16 @@ import 'package:attendance_management_system/features/students/results/student_r
 import 'package:flutter/material.dart';
 
 class NewStudentForm extends StatefulWidget {
-  const NewStudentForm({super.key, required this.onSave});
+  const NewStudentForm({
+    super.key,
+    required this.onSave,
+    this.institutionId,
+    this.academicProgramId,
+  });
 
   final Future<StudentResult> Function(Student student) onSave;
+  final int? institutionId;
+  final int? academicProgramId;
 
   @override
   State<NewStudentForm> createState() => _NewStudentFormState();
@@ -46,13 +53,20 @@ class _NewStudentFormState extends State<NewStudentForm> {
       _generalError = null;
     });
 
-    final now = DateTime.now();
+    if (widget.institutionId == null || widget.academicProgramId == null) {
+      setState(() {
+        _isSaving = false;
+        _generalError =
+            'Institution and Academic Program must be selected before adding a student.';
+      });
+      return;
+    }
 
-    final student = Student(
+    final student = Student.create(
       admissionNumber: _admissionController.text.trim(),
       fullName: _nameController.text.trim(),
-      createdAt: now,
-      updatedAt: now,
+      institutionId: widget.institutionId!,
+      academicProgramId: widget.academicProgramId!,
     );
 
     final result = await widget.onSave(student);

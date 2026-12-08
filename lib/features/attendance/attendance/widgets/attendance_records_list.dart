@@ -80,7 +80,7 @@ class AttendanceRecordsList extends StatelessWidget {
         final record = records[index];
 
         return FutureBuilder(
-          future: studentService.getStudent(record.studentId),
+          future: studentService.getStudentByCourseStudentId(record.courseStudentId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const ListTile(

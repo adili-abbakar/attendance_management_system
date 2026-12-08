@@ -1,5 +1,4 @@
 import 'package:attendance_management_system/data/database/database_service.dart';
-import 'package:attendance_management_system/features/academic_session/tables/academic_session_table.dart';
 import 'package:attendance_management_system/features/courses/tables/course_table.dart';
 import 'package:attendance_management_system/features/levels/tables/level_table.dart';
 import 'package:attendance_management_system/features/courses/results/course_result.dart';
@@ -23,18 +22,12 @@ class CourseService {
       l.id AS level_id,
       l.name AS level_name,
 
-      s.id AS academic_session_id,
-      s.name AS academic_session_name,
-
       COUNT(cs.${CourseStudentTable.studentId}) AS student_count
 
     FROM ${CourseTable.tableName} c
 
     INNER JOIN ${LevelTable.tableName} l
       ON c.${CourseTable.levelId} = l.${LevelTable.id}
-
-    INNER JOIN ${AcademicSessionTable.tableName} s
-      ON c.${CourseTable.academicSessionId} = s.${AcademicSessionTable.id}
 
     LEFT JOIN ${CourseStudentTable.tableName} cs
       ON c.${CourseTable.id} = cs.${CourseStudentTable.courseId}
@@ -58,18 +51,12 @@ class CourseService {
       l.id AS level_id,
       l.name AS level_name,
 
-      s.id AS academic_session_id,
-      s.name AS academic_session_name,
-
       COUNT(cs.${CourseStudentTable.studentId}) AS student_count
 
     FROM ${CourseTable.tableName} c
 
     INNER JOIN ${LevelTable.tableName} l
       ON c.${CourseTable.levelId} = l.${LevelTable.id}
-
-    INNER JOIN ${AcademicSessionTable.tableName} s
-      ON c.${CourseTable.academicSessionId} = s.${AcademicSessionTable.id}
 
     LEFT JOIN ${CourseStudentTable.tableName} cs
       ON c.${CourseTable.id} = cs.${CourseStudentTable.courseId}
@@ -97,14 +84,10 @@ class CourseService {
       CourseTable.tableName,
       where:
           '${CourseTable.code} = ? AND '
-          '${CourseTable.semester} = ? AND '
-          '${CourseTable.levelId} = ? AND '
-          '${CourseTable.academicSessionId} = ?',
+          '${CourseTable.levelId} = ?',
       whereArgs: [
         course.code,
-        course.semester,
         course.levelId,
-        course.academicSessionId,
       ],
       limit: 1,
     );
@@ -113,7 +96,7 @@ class CourseService {
       return const CourseResult(
         success: false,
         courseCodeError:
-            'This course already exists for the selected level, semester and academic session.',
+            'This course already exists for the selected level.',
       );
     }
 
@@ -129,15 +112,11 @@ class CourseService {
       CourseTable.tableName,
       where:
           '${CourseTable.code} = ? AND '
-          '${CourseTable.semester} = ? AND '
           '${CourseTable.levelId} = ? AND '
-          '${CourseTable.academicSessionId} = ? AND '
           '${CourseTable.id} != ?',
       whereArgs: [
         course.code,
-        course.semester,
         course.levelId,
-        course.academicSessionId,
         course.id,
       ],
       limit: 1,
@@ -147,7 +126,7 @@ class CourseService {
       return const CourseResult(
         success: false,
         courseCodeError:
-            'This course already exists for the selected level, semester and academic session.',
+            'This course already exists for the selected level.',
       );
     }
 
