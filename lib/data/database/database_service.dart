@@ -17,6 +17,7 @@ import 'package:attendance_management_system/features/students/tables/student_ta
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:attendance_management_system/features/auth/tables/auth_token_table.dart';
 
 class DatabaseService {
   DatabaseService._();
@@ -60,7 +61,7 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
 
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -86,9 +87,15 @@ class DatabaseService {
     await db.execute(CourseStudentTable.createTable);
     await db.execute(LectureSessionTable.createTable);
     await db.execute(AttendanceRecordTable.createTable);
+    await db.execute(AuthTokenTable.createTable);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 5) {
+      await db.execute(AuthTokenTable.createTable);
+    }
+
+
     if (oldVersion < 4) {
       // Create new tables first (order matters for FKs).
       await db.execute(InstitutionTable.createTable);

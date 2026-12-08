@@ -55,6 +55,7 @@ dependencies:
   qr_code_dart_decoder: ^0.3.0
   flutter_lite_camera: ^0.1.0
   share_plus: ^12.0.2
+  cryptography: ^2.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
