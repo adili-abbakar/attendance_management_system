@@ -6,9 +6,7 @@ class AttendanceRecordTable {
   static const String courseStudentId = 'course_student_id';
   static const String lectureSessionId = 'lecture_session_id';
   static const String status = 'status';
-  static const String scannedAt = 'scanned_at';
   static const String createdAt = 'created_at';
-  static const String updatedAt = 'updated_at';
   static const String deletedAt = 'deleted_at';
 
   static const String createTable = '''
@@ -18,9 +16,7 @@ class AttendanceRecordTable {
       $courseStudentId INTEGER NOT NULL,
       $lectureSessionId INTEGER NOT NULL,
       $status TEXT NOT NULL,
-      $scannedAt TEXT NOT NULL,
       $createdAt TEXT NOT NULL,
-      $updatedAt TEXT NOT NULL,
       $deletedAt TEXT,
       FOREIGN KEY ($courseStudentId) REFERENCES course_students(id) ON DELETE RESTRICT,
       FOREIGN KEY ($lectureSessionId) REFERENCES lecture_sessions(id) ON DELETE RESTRICT,

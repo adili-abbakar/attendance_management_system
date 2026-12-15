@@ -36,7 +36,7 @@ class AttendanceService {
       AttendanceRecordTable.tableName,
       where: '${AttendanceRecordTable.lectureSessionId} = ?',
       whereArgs: [lectureSessionId],
-      orderBy: '${AttendanceRecordTable.scannedAt} ASC',
+      orderBy: '${AttendanceRecordTable.createdAt} ASC',
     );
 
     return maps.map(AttendanceRecord.fromMap).toList();
@@ -211,9 +211,7 @@ class AttendanceService {
       courseStudentId: courseStudentId,
       lectureSessionId: lectureSessionId,
       status: AttendanceRecordStatus.present,
-      scannedAt: now,
       createdAt: now,
-      updatedAt: now,
     );
 
     final db = await _databaseService.database;
@@ -334,9 +332,7 @@ class AttendanceService {
           courseStudentId: resolvedCourseStudentId,
           lectureSessionId: lectureSessionId,
           status: AttendanceRecordStatus.present,
-          scannedAt: now,
           createdAt: now,
-          updatedAt: now,
         );
 
         final data = record.toMap()..remove(AttendanceRecordTable.id);
@@ -518,7 +514,7 @@ class AttendanceService {
       ls.*,
       ar.${AttendanceRecordTable.id} AS attendance_record_id,
       ar.${AttendanceRecordTable.status} AS attendance_status,
-      ar.${AttendanceRecordTable.scannedAt} AS attendance_scanned_at
+      ar.${AttendanceRecordTable.createdAt} AS attendance_created_at
     FROM ${LectureSessionTable.tableName} ls
 
     LEFT JOIN ${AttendanceRecordTable.tableName} ar
@@ -540,14 +536,14 @@ class AttendanceService {
 
       final attendanceRecordId = row['attendance_record_id'] as int?;
 
-      final scannedAtValue = row['attendance_scanned_at'] as String?;
+      final createdAtValue = row['attendance_created_at'] as String?;
 
       return AttendanceVerificationSession(
         lectureSession: lectureSession,
         isPresent: attendanceRecordId != null,
-        scannedAt: scannedAtValue == null
+        createdAt: createdAtValue == null
             ? null
-            : DateTime.parse(scannedAtValue),
+            : DateTime.parse(createdAtValue),
       );
     }).toList();
 

@@ -232,8 +232,8 @@ class ReportService {
         ar.${AttendanceRecordTable.status}
             AS attendance_status,
 
-        ar.${AttendanceRecordTable.scannedAt}
-            AS scanned_at
+        ar.${AttendanceRecordTable.createdAt}
+            AS created_at
 
       FROM ${CourseStudentTable.tableName} cs
 
@@ -273,16 +273,16 @@ class ReportService {
         ),
       );
 
-      final scannedAt = row['scanned_at'];
+      final createdAt = row['created_at'];
 
       builder.sessionAttendance.add(
         StudentSessionAttendance(
           lectureSessionId: row['lecture_session_id'] as int,
           sessionNumber: row['session_number'] as int,
           present: row['attendance_status'] == 'present',
-          scannedAt: scannedAt == null
+          createdAt: createdAt == null
               ? null
-              : DateTime.tryParse(scannedAt as String),
+              : DateTime.tryParse(createdAt as String),
         ),
       );
     }
@@ -324,8 +324,8 @@ class ReportService {
         ar.${AttendanceRecordTable.status}
             AS attendance_status,
 
-        ar.${AttendanceRecordTable.scannedAt}
-            AS scanned_at
+        ar.${AttendanceRecordTable.createdAt}
+            AS created_at
 
       FROM ${LectureSessionTable.tableName} ls
 
@@ -348,16 +348,16 @@ class ReportService {
     );
 
     return result.map((row) {
-      final scannedAt = row['scanned_at'];
+      final createdAt = row['created_at'];
 
       return AttendanceStudentRow(
         studentId: row['student_id'] as int,
         fullName: row['full_name'] as String? ?? '',
         admissionNumber: row['admission_number'] as String? ?? '',
         present: row['attendance_status'] == 'present',
-        scannedAt: scannedAt == null
+        createdAt: createdAt == null
             ? null
-            : DateTime.tryParse(scannedAt as String),
+            : DateTime.tryParse(createdAt as String),
       );
     }).toList();
   }

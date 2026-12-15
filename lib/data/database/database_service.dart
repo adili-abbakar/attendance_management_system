@@ -61,7 +61,7 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 5,
+      version: 6,
 
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -170,6 +170,14 @@ class DatabaseService {
       await db.execute('DROP TABLE _course_students_before_activity_removal');
 
       await db.execute('DROP TABLE _students_before_activity_removal');
+    }
+
+    if (oldVersion < 6) {
+      await db.execute('CREATE TEMP TABLE _attendance_records_v6 AS SELECT id, uuid, course_student_id, lecture_session_id, status, created_at, deleted_at FROM ${AttendanceRecordTable.tableName}');
+      await db.execute(AttendanceRecordTable.dropTable);
+      await db.execute(AttendanceRecordTable.createTable);
+      await db.execute('INSERT INTO ${AttendanceRecordTable.tableName} (id, uuid, course_student_id, lecture_session_id, status, created_at, deleted_at) SELECT id, uuid, course_student_id, lecture_session_id, status, created_at, deleted_at FROM _attendance_records_v6');
+      await db.execute('DROP TABLE _attendance_records_v6');
     }
   }
 

@@ -65,7 +65,7 @@ class AttendanceRecordTile extends StatelessWidget {
                 ),
                 SizedBox(height: r.spacingXS),
                 Text(
-                  _formatTime(record.scannedAt),
+                  _formatTime(record.createdAt),
                   style: TextStyle(
                     fontSize: r.caption,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,

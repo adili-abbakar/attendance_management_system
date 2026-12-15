@@ -8,9 +8,7 @@ class AttendanceRecord {
   final int courseStudentId;
   final int lectureSessionId;
   final AttendanceRecordStatus status;
-  final DateTime scannedAt;
   final DateTime createdAt;
-  final DateTime updatedAt;
   final DateTime? deletedAt;
 
   const AttendanceRecord({
@@ -19,9 +17,7 @@ class AttendanceRecord {
     required this.courseStudentId,
     required this.lectureSessionId,
     required this.status,
-    required this.scannedAt,
     required this.createdAt,
-    required this.updatedAt,
     this.deletedAt,
   });
 
@@ -35,9 +31,7 @@ class AttendanceRecord {
         (value) => value.name == map[AttendanceRecordTable.status],
         orElse: () => AttendanceRecordStatus.present,
       ),
-      scannedAt: DateTime.parse(map[AttendanceRecordTable.scannedAt] as String),
       createdAt: DateTime.parse(map[AttendanceRecordTable.createdAt] as String),
-      updatedAt: DateTime.parse(map[AttendanceRecordTable.updatedAt] as String),
       deletedAt: map[AttendanceRecordTable.deletedAt] != null
           ? DateTime.parse(map[AttendanceRecordTable.deletedAt] as String)
           : null,
@@ -51,9 +45,7 @@ class AttendanceRecord {
       AttendanceRecordTable.courseStudentId: courseStudentId,
       AttendanceRecordTable.lectureSessionId: lectureSessionId,
       AttendanceRecordTable.status: status.name,
-      AttendanceRecordTable.scannedAt: scannedAt.toIso8601String(),
       AttendanceRecordTable.createdAt: createdAt.toIso8601String(),
-      AttendanceRecordTable.updatedAt: updatedAt.toIso8601String(),
       AttendanceRecordTable.deletedAt: deletedAt?.toIso8601String(),
     };
   }
@@ -64,9 +56,7 @@ class AttendanceRecord {
     int? courseStudentId,
     int? lectureSessionId,
     AttendanceRecordStatus? status,
-    DateTime? scannedAt,
     DateTime? createdAt,
-    DateTime? updatedAt,
     DateTime? deletedAt,
   }) {
     return AttendanceRecord(
@@ -75,9 +65,7 @@ class AttendanceRecord {
       courseStudentId: courseStudentId ?? this.courseStudentId,
       lectureSessionId: lectureSessionId ?? this.lectureSessionId,
       status: status ?? this.status,
-      scannedAt: scannedAt ?? this.scannedAt,
       createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
     );
   }

@@ -133,13 +133,13 @@ class StudentSessionAttendance {
   final int lectureSessionId;
   final int sessionNumber;
   final bool present;
-  final DateTime? scannedAt;
+  final DateTime? createdAt;
 
   const StudentSessionAttendance({
     required this.lectureSessionId,
     required this.sessionNumber,
     required this.present,
-    this.scannedAt,
+    this.createdAt,
   });
 }
 
@@ -149,13 +149,13 @@ class AttendanceStudentRow {
   final String fullName;
   final String admissionNumber;
   final bool present;
-  final DateTime? scannedAt;
+  final DateTime? createdAt;
 
   const AttendanceStudentRow({
     required this.studentId,
     required this.fullName,
     required this.admissionNumber,
     required this.present,
-    this.scannedAt,
+    this.createdAt,
   });
 }

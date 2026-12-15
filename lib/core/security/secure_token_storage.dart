@@ -32,29 +32,29 @@ class SecureTokenStorage {
       AuthTokenTable.createdAt: now,
       AuthTokenTable.updatedAt: now,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
 
-    // Retireves and decrypts the stored authentication token.
-    Future<String?> getToken() async {
-      final db = await _databaseService.database;
-      final result = await db.query(
-        AuthTokenTable.tableName,
-        where: '${AuthTokenTable.id} = ?',
-        whereArgs: [1],
-        limit: 1,
-      );
+  // Retrieves and decrypts the stored authentication token.
+  Future<String?> getToken() async {
+    final db = await _databaseService.database;
+    final result = await db.query(
+      AuthTokenTable.tableName,
+      where: '${AuthTokenTable.id} = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
 
-      if (result.isEmpty) return null;
-      final row = result.first;
+    if (result.isEmpty) return null;
+    final row = result.first;
 
-      final encryptedToken = row[AuthTokenTable.encryptedToken] as String;
-      final encodedKey = row[AuthTokenTable.encryptionKey] as String;
-      final encryptionKey = TokenEncryptionService.importKey(encodedKey);
-      final decryptedToken = await TokenEncryptionService.decrypt(
-        encryptedToken,
-        encryptionKey,
-      );
-      return decryptedToken;
-    }
+    final encryptedToken = row[AuthTokenTable.encryptedToken] as String;
+    final encodedKey = row[AuthTokenTable.encryptionKey] as String;
+    final encryptionKey = TokenEncryptionService.importKey(encodedKey);
+    final decryptedToken = await TokenEncryptionService.decrypt(
+      encryptedToken,
+      encryptionKey,
+    );
+    return decryptedToken;
   }
 
   // Checks whether an authentication token exists.

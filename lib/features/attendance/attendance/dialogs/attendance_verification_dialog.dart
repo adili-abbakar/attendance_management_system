@@ -288,10 +288,10 @@ class _SessionItem extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
-                if (verificationSession.scannedAt != null) ...[
+                if (verificationSession.createdAt != null) ...[
                   SizedBox(height: r.spacingXS),
                   Text(
-                    'Scanned: ${_formatScannedAt(verificationSession.scannedAt!)}',
+                    'Recorded: ${_formatCreatedAt(verificationSession.createdAt!)}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: r.caption,
                       color: colors.onSurfaceVariant,
@@ -337,7 +337,7 @@ class _SessionItem extends StatelessWidget {
     return DateFormat('dd MMM yyyy').format(date);
   }
 
-  String _formatScannedAt(DateTime date) {
+  String _formatCreatedAt(DateTime date) {
     return DateFormat('dd MMM yyyy, hh:mm a').format(date);
   }
 }
