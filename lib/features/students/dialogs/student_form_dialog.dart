@@ -43,7 +43,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
     );
 
     _nameController = TextEditingController(
-      text: widget.student?.fullName ?? '',
+      text: widget.student?.name ?? '',
     );
   }
 
@@ -69,7 +69,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
     if (widget.student != null) {
       final student = widget.student!.copyWith(
         admissionNumber: _admissionNumberController.text.trim(),
-        fullName: _nameController.text.trim(),
+        name: _nameController.text.trim(),
         updatedAt: now,
       );
 
@@ -86,7 +86,7 @@ class _StudentFormDialogState extends State<StudentFormDialog> {
 
       final student = Student.create(
         admissionNumber: _admissionNumberController.text.trim(),
-        fullName: _nameController.text.trim(),
+        name: _nameController.text.trim(),
         institutionId: widget.institutionId!,
         academicProgramId: widget.academicProgramId!,
       );

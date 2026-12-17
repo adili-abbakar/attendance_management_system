@@ -167,11 +167,11 @@ class _StudentTile extends StatelessWidget {
   }
 
   String _studentName(Student student) {
-    return student.fullName;
+    return student.name;
   }
 
   String _initials(Student student) {
-    final name = student.fullName.trim();
+    final name = student.name.trim();
 
     if (name.isEmpty) {
       return '?';

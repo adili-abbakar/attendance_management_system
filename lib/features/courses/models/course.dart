@@ -8,7 +8,7 @@ class Course {
   final int levelId;
   final String? levelName;
   final int? studentCount;
-  final bool isActive;
+  final String status;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -21,7 +21,7 @@ class Course {
     required this.levelId,
     this.levelName,
     this.studentCount = 0,
-    required this.isActive,
+    required this.status,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -35,7 +35,7 @@ class Course {
     int? levelId,
     String? levelName,
     int? studentCount,
-    bool? isActive,
+    String? status,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -48,7 +48,7 @@ class Course {
       levelId: levelId ?? this.levelId,
       levelName: levelName ?? this.levelName,
       studentCount: studentCount ?? this.studentCount,
-      isActive: isActive ?? this.isActive,
+      status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -64,7 +64,7 @@ class Course {
       levelId: map[CourseTable.levelId] as int,
       levelName: map['level_name'] as String?,
       studentCount: (map['student_count'] as int?) ?? 0,
-      isActive: (map[CourseTable.isActive] as int) == 1,
+      status: map[CourseTable.status] as String,
       createdAt: DateTime.parse(map[CourseTable.createdAt] as String),
       updatedAt: DateTime.parse(map[CourseTable.updatedAt] as String),
       deletedAt: map[CourseTable.deletedAt] != null
@@ -80,7 +80,7 @@ class Course {
       CourseTable.code: code,
       CourseTable.title: title,
       CourseTable.levelId: levelId,
-      CourseTable.isActive: isActive ? 1 : 0,
+      CourseTable.status: status,
       CourseTable.createdAt: createdAt.toIso8601String(),
       CourseTable.updatedAt: updatedAt.toIso8601String(),
       CourseTable.deletedAt: deletedAt?.toIso8601String(),
@@ -94,7 +94,7 @@ class Course {
       code: '',
       title: '',
       levelId: 1,
-      isActive: true,
+      status: 'active',
       createdAt: now,
       updatedAt: now,
     );

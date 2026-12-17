@@ -5,7 +5,7 @@ class Student {
   final int? id;
   final String uuid;
   final String admissionNumber;
-  final String fullName;
+  final String name;
   final int institutionId;
   final int academicProgramId;
   final int? admissionSessionId;
@@ -17,7 +17,7 @@ class Student {
     this.id,
     required this.uuid,
     required this.admissionNumber,
-    required this.fullName,
+    required this.name,
     required this.institutionId,
     required this.academicProgramId,
     this.admissionSessionId,
@@ -30,7 +30,7 @@ class Student {
     int? id,
     String? uuid,
     String? admissionNumber,
-    String? fullName,
+    String? name,
     int? institutionId,
     int? academicProgramId,
     int? admissionSessionId,
@@ -42,7 +42,7 @@ class Student {
       id: id ?? this.id,
       uuid: uuid ?? this.uuid,
       admissionNumber: admissionNumber ?? this.admissionNumber,
-      fullName: fullName ?? this.fullName,
+      name: name ?? this.name,
       institutionId: institutionId ?? this.institutionId,
       academicProgramId: academicProgramId ?? this.academicProgramId,
       admissionSessionId: admissionSessionId ?? this.admissionSessionId,
@@ -54,7 +54,7 @@ class Student {
 
   factory Student.create({
     required String admissionNumber,
-    required String fullName,
+    required String name,
     required int institutionId,
     required int academicProgramId,
     int? admissionSessionId,
@@ -63,7 +63,7 @@ class Student {
     return Student(
       uuid: UuidUtil.generate(),
       admissionNumber: admissionNumber,
-      fullName: fullName,
+      name: name,
       institutionId: institutionId,
       academicProgramId: academicProgramId,
       admissionSessionId: admissionSessionId,
@@ -76,8 +76,8 @@ class Student {
     return Student(
       id: map[StudentTable.id] as int?,
       uuid: map[StudentTable.uuid] as String,
-      admissionNumber: map[StudentTable.admissionNumber] as String,
-      fullName: map[StudentTable.fullName] as String,
+      admissionNumber: (map[StudentTable.admissionNumber] as String?) ?? '',
+      name: map[StudentTable.name] as String,
       institutionId: map[StudentTable.institutionId] as int,
       academicProgramId: map[StudentTable.academicProgramId] as int,
       admissionSessionId: map[StudentTable.admissionSessionId] as int?,
@@ -94,7 +94,7 @@ class Student {
       StudentTable.id: id,
       StudentTable.uuid: uuid,
       StudentTable.admissionNumber: admissionNumber,
-      StudentTable.fullName: fullName,
+      StudentTable.name: name,
       StudentTable.institutionId: institutionId,
       StudentTable.academicProgramId: academicProgramId,
       StudentTable.admissionSessionId: admissionSessionId,
@@ -109,7 +109,7 @@ class Student {
     return Student(
       uuid: '',
       admissionNumber: '',
-      fullName: '',
+      name: '',
       institutionId: 1,
       academicProgramId: 1,
       createdAt: now,

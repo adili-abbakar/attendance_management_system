@@ -30,7 +30,7 @@ class AvailableStudentRow extends DataRow {
              onTap: () => onChanged(student),
            ),
 
-           DataCell(Text(student.fullName), onTap: () => onChanged(student)),
+           DataCell(Text(student.name), onTap: () => onChanged(student)),
          ],
        );
 }

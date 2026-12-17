@@ -12,7 +12,7 @@ class HeaderMapper {
     'matric no',
   ];
 
-  static const fullNameHeaders = [
+  static const nameHeaders = [
     'student name',
     'name',
     'full name',
@@ -31,8 +31,8 @@ class HeaderMapper {
     return _findColumn(headers, admissionNumberHeaders);
   }
 
-  static int? findFullNameColumn(List<dynamic> headers) {
-    return _findColumn(headers, fullNameHeaders);
+  static int? findNameColumn(List<dynamic> headers) {
+    return _findColumn(headers, nameHeaders);
   }
 
   static int? findAcademicProgramColumn(List<dynamic> headers) {

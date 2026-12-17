@@ -5,6 +5,7 @@ class SemesterTable {
   static const String uuid = 'uuid';
   static const String academicSessionId = 'academic_session_id';
   static const String value = 'value';
+  static const String name = 'name';
   static const String createdAt = 'created_at';
   static const String updatedAt = 'updated_at';
   static const String deletedAt = 'deleted_at';
@@ -15,6 +16,7 @@ class SemesterTable {
       $uuid TEXT NOT NULL UNIQUE,
       $academicSessionId INTEGER NOT NULL,
       $value INTEGER NOT NULL,
+      $name TEXT NOT NULL,
       $createdAt TEXT NOT NULL,
       $updatedAt TEXT NOT NULL,
       $deletedAt TEXT,

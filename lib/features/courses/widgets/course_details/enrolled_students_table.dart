@@ -64,7 +64,7 @@ class EnrolledStudentsTable extends StatelessWidget {
             ),
 
             Text(
-              student.fullName,
+              student.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: r.body, fontWeight: FontWeight.w500),

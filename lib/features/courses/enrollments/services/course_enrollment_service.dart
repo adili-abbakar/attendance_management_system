@@ -111,7 +111,7 @@ class CourseEnrollmentService {
 
       WHERE cs.${CourseStudentTable.courseId} = ?
 
-      ORDER BY s.${StudentTable.fullName} ASC
+      ORDER BY s.${StudentTable.name} ASC
       ''',
       [courseId],
     );

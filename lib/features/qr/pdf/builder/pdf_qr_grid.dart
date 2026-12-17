@@ -58,7 +58,7 @@ class PdfQrGrid {
                       height: cardHeight,
                       child: hasStudent
                           ? PdfStudentQrCard(
-                              fullName: pageStudents[studentIndex].fullName,
+                              name: pageStudents[studentIndex].name,
                               admissionNumber:
                                   pageStudents[studentIndex].admissionNumber,
                             )

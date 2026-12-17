@@ -396,7 +396,7 @@ class LectureSessionService {
       ON ar.${AttendanceRecordTable.courseStudentId} = cs.${CourseStudentTable.id}
       AND ar.${AttendanceRecordTable.lectureSessionId} = ls.${LectureSessionTable.id}
     WHERE ls.${LectureSessionTable.id} = ?
-    ORDER BY s.${StudentTable.fullName} ASC
+    ORDER BY s.${StudentTable.name} ASC
     ''',
       [lectureSessionId],
     );
@@ -420,7 +420,7 @@ class LectureSessionService {
       AND ar.${AttendanceRecordTable.lectureSessionId} = ls.${LectureSessionTable.id}
     WHERE ls.${LectureSessionTable.id} = ?
       AND ar.${AttendanceRecordTable.id} IS NULL
-    ORDER BY s.${StudentTable.fullName} ASC
+    ORDER BY s.${StudentTable.name} ASC
     ''',
       [lectureSessionId],
     );

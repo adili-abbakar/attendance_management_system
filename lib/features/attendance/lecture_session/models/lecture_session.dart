@@ -13,6 +13,8 @@ class LectureSession {
   final DateTime lectureDate;
   final String fromTime;
   final String toTime;
+  final String? startAt;
+  final String? endAt;
   final int durationMinutes;
   final LectureSessionStatus status;
   final DateTime? startedAt;
@@ -31,6 +33,8 @@ class LectureSession {
     required this.lectureDate,
     required this.fromTime,
     required this.toTime,
+    this.startAt,
+    this.endAt,
     required this.durationMinutes,
     required this.status,
     this.startedAt,
@@ -51,6 +55,8 @@ class LectureSession {
       lectureDate: DateTime.parse(map[LectureSessionTable.lectureDate] as String),
       fromTime: map[LectureSessionTable.fromTime] as String,
       toTime: map[LectureSessionTable.toTime] as String,
+      startAt: map[LectureSessionTable.startAt] as String?,
+      endAt: map[LectureSessionTable.endAt] as String?,
       durationMinutes: map[LectureSessionTable.durationMinutes] as int,
       status: LectureSessionStatus.values.firstWhere(
         (value) => value.name == map[LectureSessionTable.status],
@@ -79,6 +85,8 @@ class LectureSession {
       LectureSessionTable.lectureDate: lectureDate.toIso8601String(),
       LectureSessionTable.fromTime: fromTime,
       LectureSessionTable.toTime: toTime,
+      LectureSessionTable.startAt: startAt,
+      LectureSessionTable.endAt: endAt,
       LectureSessionTable.durationMinutes: durationMinutes,
       LectureSessionTable.status: status.name,
       LectureSessionTable.startedAt: startedAt?.toIso8601String(),
@@ -99,6 +107,8 @@ class LectureSession {
     DateTime? lectureDate,
     String? fromTime,
     String? toTime,
+    String? startAt,
+    String? endAt,
     int? durationMinutes,
     LectureSessionStatus? status,
     DateTime? startedAt,
@@ -117,6 +127,8 @@ class LectureSession {
       lectureDate: lectureDate ?? this.lectureDate,
       fromTime: fromTime ?? this.fromTime,
       toTime: toTime ?? this.toTime,
+      startAt: startAt ?? this.startAt,
+      endAt: endAt ?? this.endAt,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       status: status ?? this.status,
       startedAt: startedAt ?? this.startedAt,

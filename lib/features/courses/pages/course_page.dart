@@ -77,7 +77,7 @@ class _CoursePageState extends State<CoursePage> {
                   code: code,
                   title: title,
                   levelId: levelId,
-                  isActive: true,
+                  status: 'active',
                   createdAt: DateTime.now(),
                   updatedAt: DateTime.now(),
                 ),

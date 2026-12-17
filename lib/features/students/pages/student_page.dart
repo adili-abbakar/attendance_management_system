@@ -57,7 +57,7 @@ class _StudentPageState extends State<StudentPage> {
         final q = query.toLowerCase();
 
         _filteredStudents = students.where((student) {
-          return student.fullName.toLowerCase().contains(q) ||
+          return student.name.toLowerCase().contains(q) ||
               student.admissionNumber.toLowerCase().contains(q);
         }).toList();
       }
@@ -118,7 +118,7 @@ class _StudentPageState extends State<StudentPage> {
       _applySearch(_searchController.text);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${result.fullName} added successfully.')),
+        SnackBar(content: Text('${result.name} added successfully.')),
       );
     }
   }
@@ -157,7 +157,7 @@ class _StudentPageState extends State<StudentPage> {
       _applySearch(_searchController.text);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${result.fullName} updated successfully.')),
+        SnackBar(content: Text('${result.name} updated successfully.')),
       );
     }
   }
@@ -168,7 +168,7 @@ class _StudentPageState extends State<StudentPage> {
       builder: (_) {
         return DeleteConfirmationDialog(
           title: 'Delete Student',
-          itemName: student.fullName,
+          itemName: student.name,
           onDelete: () async {
             await context.read<StudentProvider>().deleteStudent(student.id!);
 

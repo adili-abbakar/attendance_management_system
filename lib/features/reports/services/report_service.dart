@@ -199,9 +199,8 @@ class ReportService {
       SELECT COUNT(*) AS total
       FROM ${AttendanceRecordTable.tableName}
       WHERE ${AttendanceRecordTable.lectureSessionId} = ?
-        AND ${AttendanceRecordTable.status} = ?
       ''',
-      [lectureSessionId, 'present'],
+      [lectureSessionId],
     );
 
     return _toInt(result.first['total']);
@@ -223,17 +222,10 @@ class ReportService {
       '''
       SELECT
         s.id AS student_id,
-        s.full_name AS full_name,
+        s.name AS name,
         s.admission_number AS admission_number,
 
         ls.id AS lecture_session_id,
-        ls.session_number AS session_number,
-
-        ar.${AttendanceRecordTable.status}
-            AS attendance_status,
-
-        ar.${AttendanceRecordTable.createdAt}
-            AS created_at
 
       FROM ${CourseStudentTable.tableName} cs
 
@@ -252,7 +244,7 @@ class ReportService {
             IN ($sessionPlaceholders)
 
       ORDER BY
-        s.full_name ASC,
+        s.name ASC,
         ls.${LectureSessionTable.lectureDate} ASC,
         ls.${LectureSessionTable.sessionNumber} ASC
       ''',
@@ -268,7 +260,7 @@ class ReportService {
         studentId,
         () => _StudentReportBuilder(
           studentId: studentId,
-          fullName: row['full_name'] as String? ?? '',
+          name: row['name'] as String? ?? '',
           admissionNumber: row['admission_number'] as String? ?? '',
         ),
       );
@@ -279,7 +271,7 @@ class ReportService {
         StudentSessionAttendance(
           lectureSessionId: row['lecture_session_id'] as int,
           sessionNumber: row['session_number'] as int,
-          present: row['attendance_status'] == 'present',
+          present: true,
           createdAt: createdAt == null
               ? null
               : DateTime.tryParse(createdAt as String),
@@ -298,7 +290,7 @@ class ReportService {
 
       return StudentAttendanceReport(
         studentId: builder.studentId,
-        fullName: builder.fullName,
+        name: builder.name,
         admissionNumber: builder.admissionNumber,
         totalSessions: totalSessions,
         sessionsAttended: attended,
@@ -318,11 +310,8 @@ class ReportService {
       '''
       SELECT
         s.id AS student_id,
-        s.full_name AS full_name,
+        s.name AS name,
         s.admission_number AS admission_number,
-
-        ar.${AttendanceRecordTable.status}
-            AS attendance_status,
 
         ar.${AttendanceRecordTable.createdAt}
             AS created_at
@@ -342,7 +331,7 @@ class ReportService {
 
       WHERE ls.${LectureSessionTable.id} = ?
 
-      ORDER BY s.full_name ASC
+      ORDER BY s.name ASC
       ''',
       [lectureSessionId],
     );
@@ -352,9 +341,9 @@ class ReportService {
 
       return AttendanceStudentRow(
         studentId: row['student_id'] as int,
-        fullName: row['full_name'] as String? ?? '',
+        name: row['name'] as String? ?? '',
         admissionNumber: row['admission_number'] as String? ?? '',
-        present: row['attendance_status'] == 'present',
+        present: true,
         createdAt: createdAt == null
             ? null
             : DateTime.tryParse(createdAt as String),
@@ -405,14 +394,14 @@ class _CourseDetails {
 
 class _StudentReportBuilder {
   final int studentId;
-  final String fullName;
+  final String name;
   final String admissionNumber;
 
   final List<StudentSessionAttendance> sessionAttendance = [];
 
   _StudentReportBuilder({
     required this.studentId,
-    required this.fullName,
+    required this.name,
     required this.admissionNumber,
   });
 }

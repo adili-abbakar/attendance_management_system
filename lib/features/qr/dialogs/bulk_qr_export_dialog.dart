@@ -37,7 +37,7 @@ class _BulkQrExportDialogState extends State<BulkQrExportDialog> {
     }
 
     return widget.students.where((student) {
-      return student.fullName.toLowerCase().contains(query) ||
+      return student.name.toLowerCase().contains(query) ||
           student.admissionNumber.toLowerCase().contains(query);
     }).toList();
   }

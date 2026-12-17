@@ -37,7 +37,7 @@ class StudentNotEnrolledDialog extends StatelessWidget {
           ),
           SizedBox(height: r.spacingM),
           Text(
-            student.fullName,
+            student.name,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: r.titleLarge,

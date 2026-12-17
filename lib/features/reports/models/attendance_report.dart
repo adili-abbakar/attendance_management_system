@@ -107,7 +107,7 @@ class LectureSessionReport {
 @immutable
 class StudentAttendanceReport {
   final int studentId;
-  final String fullName;
+  final String name;
   final String admissionNumber;
   final int totalSessions;
   final int sessionsAttended;
@@ -118,7 +118,7 @@ class StudentAttendanceReport {
 
   const StudentAttendanceReport({
     required this.studentId,
-    required this.fullName,
+    required this.name,
     required this.admissionNumber,
     required this.totalSessions,
     required this.sessionsAttended,
@@ -146,14 +146,14 @@ class StudentSessionAttendance {
 @immutable
 class AttendanceStudentRow {
   final int studentId;
-  final String fullName;
+  final String name;
   final String admissionNumber;
   final bool present;
   final DateTime? createdAt;
 
   const AttendanceStudentRow({
     required this.studentId,
-    required this.fullName,
+    required this.name,
     required this.admissionNumber,
     required this.present,
     this.createdAt,

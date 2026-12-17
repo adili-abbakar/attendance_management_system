@@ -210,7 +210,6 @@ class AttendanceService {
       uuid: UuidUtil.generate(),
       courseStudentId: courseStudentId,
       lectureSessionId: lectureSessionId,
-      status: AttendanceRecordStatus.present,
       createdAt: now,
     );
 
@@ -331,7 +330,6 @@ class AttendanceService {
           uuid: UuidUtil.generate(),
           courseStudentId: resolvedCourseStudentId,
           lectureSessionId: lectureSessionId,
-          status: AttendanceRecordStatus.present,
           createdAt: now,
         );
 
@@ -513,7 +511,6 @@ class AttendanceService {
     SELECT
       ls.*,
       ar.${AttendanceRecordTable.id} AS attendance_record_id,
-      ar.${AttendanceRecordTable.status} AS attendance_status,
       ar.${AttendanceRecordTable.createdAt} AS attendance_created_at
     FROM ${LectureSessionTable.tableName} ls
 

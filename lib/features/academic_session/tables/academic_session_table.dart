@@ -14,7 +14,7 @@ class AcademicSessionTable {
       $id INTEGER PRIMARY KEY AUTOINCREMENT,
       $uuid TEXT NOT NULL UNIQUE,
       $name TEXT NOT NULL,
-      $institutionId INTEGER,
+      $institutionId INTEGER NOT NULL,
       $createdAt TEXT NOT NULL,
       $updatedAt TEXT NOT NULL,
       $deletedAt TEXT,

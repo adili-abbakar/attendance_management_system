@@ -3,9 +3,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 class PdfStudentQrCard extends pw.StatelessWidget {
-  PdfStudentQrCard({required this.fullName, required this.admissionNumber});
+  PdfStudentQrCard({required this.name, required this.admissionNumber});
 
-  final String fullName;
+  final String name;
   final String admissionNumber;
 
   @override
@@ -35,7 +35,7 @@ class PdfStudentQrCard extends pw.StatelessWidget {
                 height: height * QrCardStyle.nameSection,
                 child: pw.Center(
                   child: pw.Text(
-                    fullName,
+                    name,
                     maxLines: 2,
                     textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(

@@ -24,7 +24,7 @@ class StudentEnrolledDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            student.fullName,
+            student.name,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: r.titleLarge,

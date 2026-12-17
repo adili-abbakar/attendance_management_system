@@ -61,7 +61,7 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
 
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
@@ -143,7 +143,7 @@ class DatabaseService {
       await db.execute('''
         INSERT INTO ${StudentTable.tableName}
           (${StudentTable.id}, ${StudentTable.admissionNumber},
-           ${StudentTable.fullName}, ${StudentTable.createdAt},
+           'full_name', ${StudentTable.createdAt},
            ${StudentTable.updatedAt})
         SELECT id, admission_number, full_name, created_at, updated_at
         FROM _students_before_activity_removal
@@ -178,6 +178,119 @@ class DatabaseService {
       await db.execute(AttendanceRecordTable.createTable);
       await db.execute('INSERT INTO ${AttendanceRecordTable.tableName} (id, uuid, course_student_id, lecture_session_id, status, created_at, deleted_at) SELECT id, uuid, course_student_id, lecture_session_id, status, created_at, deleted_at FROM _attendance_records_v6');
       await db.execute('DROP TABLE _attendance_records_v6');
+    }
+
+    if (oldVersion < 7) {
+      // students: rename full_name -> name, make admission_number nullable, add unique constraint
+      await db.execute('''
+        CREATE TEMP TABLE _students_v7 AS
+        SELECT id, uuid, admission_number, full_name AS name, institution_id, academic_program_id, admission_session_id, created_at, updated_at, deleted_at
+        FROM ${StudentTable.tableName}
+      ''');
+      await db.execute(StudentTable.dropTable);
+      await db.execute(StudentTable.createTable);
+      await db.execute('''
+        INSERT INTO ${StudentTable.tableName}
+          (id, uuid, admission_number, name, institution_id, academic_program_id, admission_session_id, created_at, updated_at, deleted_at)
+        SELECT id, uuid, admission_number, name, institution_id, academic_program_id, admission_session_id, created_at, updated_at, deleted_at
+        FROM _students_v7
+      ''');
+      await db.execute('DROP TABLE _students_v7');
+
+      // semesters: add name column
+      await db.execute('ALTER TABLE ${SemesterTable.tableName} ADD COLUMN name TEXT NOT NULL DEFAULT \'\'');
+
+      // courses: replace is_active with status, add code unique constraint
+      await db.execute('''
+        CREATE TEMP TABLE _courses_v7 AS
+        SELECT id, uuid, code, title, level_id, created_at, updated_at, deleted_at
+        FROM ${CourseTable.tableName}
+      ''');
+      await db.execute(CourseTable.dropTable);
+      await db.execute(CourseTable.createTable);
+      await db.execute('''
+        INSERT INTO ${CourseTable.tableName}
+          (id, uuid, code, title, level_id, status, created_at, updated_at, deleted_at)
+        SELECT id, uuid, code, title, level_id, 'active', created_at, updated_at, deleted_at
+        FROM _courses_v7
+      ''');
+      await db.execute('DROP TABLE _courses_v7');
+
+      // lecture_sessions: add start_at and end_at columns
+      await db.execute('ALTER TABLE ${LectureSessionTable.tableName} ADD COLUMN start_at TEXT');
+      await db.execute('ALTER TABLE ${LectureSessionTable.tableName} ADD COLUMN end_at TEXT');
+
+      // attendance_records: remove status column
+      await db.execute('''
+        CREATE TEMP TABLE _attendance_records_v7 AS
+        SELECT id, uuid, course_student_id, lecture_session_id, created_at, deleted_at
+        FROM ${AttendanceRecordTable.tableName}
+      ''');
+      await db.execute(AttendanceRecordTable.dropTable);
+      await db.execute(AttendanceRecordTable.createTable);
+      await db.execute('''
+        INSERT INTO ${AttendanceRecordTable.tableName}
+          (id, uuid, course_student_id, lecture_session_id, created_at, deleted_at)
+        SELECT id, uuid, course_student_id, lecture_session_id, created_at, deleted_at
+        FROM _attendance_records_v7
+      ''');
+      await db.execute('DROP TABLE _attendance_records_v7');
+
+      // academic_sessions: make institution_id NOT NULL
+      await db.execute('''
+        CREATE TEMP TABLE _academic_sessions_v7 AS
+        SELECT id, uuid, name, institution_id, created_at, updated_at, deleted_at
+        FROM ${'academic_sessions'}
+      ''');
+      await db.execute('DROP TABLE academic_sessions');
+      await db.execute('''
+        CREATE TABLE academic_sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          uuid TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          institution_id INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE RESTRICT,
+          UNIQUE (institution_id, name)
+        )
+      ''');
+      await db.execute('''
+        INSERT INTO academic_sessions
+          (id, uuid, name, institution_id, created_at, updated_at, deleted_at)
+        SELECT id, uuid, name, institution_id, created_at, updated_at, deleted_at
+        FROM _academic_sessions_v7
+      ''');
+      await db.execute('DROP TABLE _academic_sessions_v7');
+
+      // levels: make academic_program_id NOT NULL
+      await db.execute('''
+        CREATE TEMP TABLE _levels_v7 AS
+        SELECT id, uuid, name, academic_program_id, created_at, updated_at, deleted_at
+        FROM ${'levels'}
+      ''');
+      await db.execute('DROP TABLE levels');
+      await db.execute('''
+        CREATE TABLE levels (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          uuid TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          academic_program_id INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          FOREIGN KEY (academic_program_id) REFERENCES academic_programs(id) ON DELETE RESTRICT,
+          UNIQUE (academic_program_id, name)
+        )
+      ''');
+      await db.execute('''
+        INSERT INTO levels
+          (id, uuid, name, academic_program_id, created_at, updated_at, deleted_at)
+        SELECT id, uuid, name, academic_program_id, created_at, updated_at, deleted_at
+        FROM _levels_v7
+      ''');
+      await db.execute('DROP TABLE _levels_v7');
     }
   }
 

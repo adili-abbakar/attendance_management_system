@@ -5,7 +5,6 @@ class AttendanceRecordTable {
   static const String uuid = 'uuid';
   static const String courseStudentId = 'course_student_id';
   static const String lectureSessionId = 'lecture_session_id';
-  static const String status = 'status';
   static const String createdAt = 'created_at';
   static const String deletedAt = 'deleted_at';
 
@@ -15,7 +14,6 @@ class AttendanceRecordTable {
       $uuid TEXT NOT NULL UNIQUE,
       $courseStudentId INTEGER NOT NULL,
       $lectureSessionId INTEGER NOT NULL,
-      $status TEXT NOT NULL,
       $createdAt TEXT NOT NULL,
       $deletedAt TEXT,
       FOREIGN KEY ($courseStudentId) REFERENCES course_students(id) ON DELETE RESTRICT,

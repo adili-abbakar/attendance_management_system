@@ -33,7 +33,7 @@ class EnrolledStudentRow extends DataRow {
 
            DataCell(
              Text(
-               student.fullName,
+               student.name,
                maxLines: 1,
                overflow: TextOverflow.ellipsis,
                style: const TextStyle(fontSize: 13),

@@ -125,7 +125,7 @@ class _CourseDetailsPageState extends State<CourseDetailsPage> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Remove Student'),
-        content: Text('Remove ${student.fullName} from this course?'),
+        content: Text('Remove ${student.name} from this course?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

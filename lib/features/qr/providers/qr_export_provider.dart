@@ -299,7 +299,7 @@ class QrExportProvider extends ChangeNotifier {
 
       final bytes = await controller.captureFromWidget(
         PngStudentQrCard(
-          fullName: student.fullName,
+          name: student.name,
           admissionNumber: student.admissionNumber,
         ),
         pixelRatio: 2,

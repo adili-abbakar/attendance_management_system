@@ -25,7 +25,7 @@ class AlreadyAttendedDialog extends StatelessWidget {
         children: [
           if (student != null) ...[
             Text(
-              student!.fullName,
+              student!.name,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: r.titleLarge,

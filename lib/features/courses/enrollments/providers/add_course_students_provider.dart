@@ -162,13 +162,13 @@ class AddCourseStudentsProvider extends ChangeNotifier {
       final query = _searchQuery.toLowerCase();
 
       results = results.where((student) {
-        return student.fullName.toLowerCase().contains(query) ||
+        return student.name.toLowerCase().contains(query) ||
             student.admissionNumber.toLowerCase().contains(query);
       }).toList();
     }
 
     results.sort((a, b) {
-      final comparison = a.fullName.compareTo(b.fullName);
+      final comparison = a.name.compareTo(b.name);
 
       return _sortAscending ? comparison : -comparison;
     });

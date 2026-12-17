@@ -62,11 +62,11 @@ class CourseHeader extends StatelessWidget {
                             label: course.levelName ?? '-',
                           ),
                           _InfoChip(
-                            icon: course.isActive
-                                ? Icons.check_circle_outline
-                                : Icons.cancel_outlined,
-                            label: course.isActive ? 'Active' : 'Inactive',
-                            color: course.isActive ? Colors.green : Colors.red,
+                          icon: course.status == 'active'
+                              ? Icons.check_circle_outline
+                              : Icons.cancel_outlined,
+                          label: course.status == 'active' ? 'Active' : 'Inactive',
+                          color: course.status == 'active' ? Colors.green : Colors.red,
                           ),
                         ],
                       ),

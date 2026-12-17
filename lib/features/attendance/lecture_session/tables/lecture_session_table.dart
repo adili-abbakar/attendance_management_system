@@ -11,6 +11,8 @@ class LectureSessionTable {
   static const String lectureDate = 'lecture_date';
   static const String fromTime = 'from_time';
   static const String toTime = 'to_time';
+  static const String startAt = 'start_at';
+  static const String endAt = 'end_at';
   static const String durationMinutes = 'duration_minutes';
   static const String status = 'status';
   static const String startedAt = 'started_at';
@@ -30,6 +32,8 @@ class LectureSessionTable {
       $lectureDate TEXT NOT NULL,
       $fromTime TEXT NOT NULL,
       $toTime TEXT NOT NULL,
+      $startAt TEXT,
+      $endAt TEXT,
       $durationMinutes INTEGER NOT NULL,
       $status TEXT NOT NULL,
       $startedAt TEXT,

@@ -216,7 +216,7 @@ class ExcelReportBuilder {
 
       _write(sheet, row, _serialNumberColumn, index + 1);
       _write(sheet, row, _admissionNumberColumn, student.admissionNumber);
-      _write(sheet, row, _studentNameColumn, student.fullName);
+      _write(sheet, row, _studentNameColumn, student.name);
 
       final attendanceBySession = {
         for (final attendance in student.sessionAttendance)

@@ -1,13 +1,11 @@
 class StudentImportRow {
   final int rowNumber;
   final String admissionNumber;
-  final String fullName;
+  final String name;
 
   StudentImportRow({
     required this.rowNumber,
     required this.admissionNumber,
-    required this.fullName,
+    required this.name,
   });
 }
-
-

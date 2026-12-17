@@ -106,7 +106,7 @@ class _StudentQrDialogState extends State<StudentQrDialog> {
                 child: SizedBox(
                   width: QrCardLayout.previewWidth,
                   child: StudentQrCard(
-                    fullName: widget.student.fullName,
+                    name: widget.student.name,
                     admissionNumber: widget.student.admissionNumber,
                   ),
                 ),

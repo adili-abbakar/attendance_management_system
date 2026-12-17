@@ -14,7 +14,7 @@ class LevelTable {
       $id INTEGER PRIMARY KEY AUTOINCREMENT,
       $uuid TEXT NOT NULL UNIQUE,
       $name TEXT NOT NULL,
-      $academicProgramId INTEGER,
+      $academicProgramId INTEGER NOT NULL,
       $createdAt TEXT NOT NULL,
       $updatedAt TEXT NOT NULL,
       $deletedAt TEXT,

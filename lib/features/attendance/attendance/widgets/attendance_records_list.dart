@@ -103,7 +103,7 @@ class AttendanceRecordsList extends StatelessWidget {
 
             return AttendanceRecordTile(
               record: record,
-              studentName: student.fullName,
+              studentName: student.name,
               admissionNumber: student.admissionNumber,
             );
           },

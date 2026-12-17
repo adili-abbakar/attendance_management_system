@@ -188,7 +188,7 @@ class StudentImportService {
     final headers = rows.first;
     final admissionIndex = HeaderMapper.findAdmissionNumberColumn(headers);
 
-    final fullNameIndex = HeaderMapper.findFullNameColumn(headers);
+    final fullNameIndex = HeaderMapper.findNameColumn(headers);
 
     final programIndex = HeaderMapper.findAcademicProgramColumn(headers);
 
@@ -225,11 +225,11 @@ class StudentImportService {
           ? _cellValue(row[admissionIndex])
           : '';
 
-      final fullName = row.length > fullNameIndex
+      final name = row.length > fullNameIndex
           ? _cellValue(row[fullNameIndex])
           : '';
 
-      if (admissionNumber.isEmpty && fullName.isEmpty) {
+      if (admissionNumber.isEmpty && name.isEmpty) {
         continue;
       }
 
@@ -248,7 +248,7 @@ class StudentImportService {
       students.add(
         Student.create(
           admissionNumber: admissionNumber,
-          fullName: fullName,
+          name: name,
           institutionId: institutionId,
           academicProgramId: rowProgramId,
         ),
@@ -361,7 +361,7 @@ class StudentImportService {
 
       admissionNumbers.add(student.admissionNumber);
 
-      if (student.fullName.trim().isEmpty) {
+      if (student.name.trim().isEmpty) {
         warnings.add(
           '⚠ Row $row\n'
           'Student name is empty.\n'

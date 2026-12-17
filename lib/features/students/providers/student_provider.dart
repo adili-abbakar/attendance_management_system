@@ -156,7 +156,7 @@ class StudentProvider extends ChangeNotifier {
   Student _normalizeStudent(Student student) {
     return student.copyWith(
       admissionNumber: student.admissionNumber.trim().toUpperCase(),
-      fullName: student.fullName.trim(),
+      name: student.name.trim(),
       updatedAt: DateTime.now(),
     );
   }

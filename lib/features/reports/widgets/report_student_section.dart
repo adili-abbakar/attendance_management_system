@@ -19,7 +19,7 @@ class ReportStudentSection extends StatelessWidget {
       return AppTableRow(
         cells: [
           Text('${index + 1}'),
-          Text(student.fullName, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(student.name, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(
             student.admissionNumber,
             maxLines: 1,

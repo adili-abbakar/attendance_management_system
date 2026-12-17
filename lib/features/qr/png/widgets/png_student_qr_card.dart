@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 class PngStudentQrCard extends StatelessWidget {
   const PngStudentQrCard({
     super.key,
-    required this.fullName,
+    required this.name,
     required this.admissionNumber,
     this.width = QrCardLayout.previewWidth,
   });
 
-  final String fullName;
+  final String name;
   final String admissionNumber;
   final double width;
 
@@ -42,7 +42,7 @@ class PngStudentQrCard extends StatelessWidget {
                 height: height * QrCardStyle.nameSection,
                 child: Center(
                   child: Text(
-                    fullName,
+                    name,
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,

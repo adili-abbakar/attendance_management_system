@@ -57,7 +57,7 @@ class AttendanceRecordTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  record.status.name.toUpperCase(),
+                  'PRESENT',
                   style: TextStyle(
                     fontSize: r.bodySmall,
                     fontWeight: FontWeight.w600,

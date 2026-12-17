@@ -21,7 +21,7 @@ class StudentSelectionTile extends StatelessWidget {
       onChanged: (value) => onChanged(value ?? false),
 
       title: Text(
-        student.fullName,
+        student.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

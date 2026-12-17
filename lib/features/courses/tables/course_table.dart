@@ -6,7 +6,7 @@ class CourseTable {
   static const String code = 'code';
   static const String title = 'title';
   static const String levelId = 'level_id';
-  static const String isActive = 'is_active';
+  static const String status = 'status';
   static const String createdAt = 'created_at';
   static const String updatedAt = 'updated_at';
   static const String deletedAt = 'deleted_at';
@@ -15,10 +15,10 @@ class CourseTable {
     CREATE TABLE $tableName (
       $id INTEGER PRIMARY KEY AUTOINCREMENT,
       $uuid TEXT NOT NULL UNIQUE,
-      $code TEXT NOT NULL,
+      $code TEXT NOT NULL UNIQUE,
       $title TEXT NOT NULL,
       $levelId INTEGER NOT NULL,
-      $isActive INTEGER NOT NULL DEFAULT 1,
+      $status TEXT NOT NULL DEFAULT 'active',
       $createdAt TEXT NOT NULL,
       $updatedAt TEXT NOT NULL,
       $deletedAt TEXT,

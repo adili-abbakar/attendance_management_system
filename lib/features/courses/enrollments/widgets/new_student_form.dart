@@ -64,7 +64,7 @@ class _NewStudentFormState extends State<NewStudentForm> {
 
     final student = Student.create(
       admissionNumber: _admissionController.text.trim(),
-      fullName: _nameController.text.trim(),
+      name: _nameController.text.trim(),
       institutionId: widget.institutionId!,
       academicProgramId: widget.academicProgramId!,
     );

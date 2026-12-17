@@ -42,7 +42,7 @@ class _AddCourseStudentsDialogState extends State<AddCourseStudentsDialog> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           content: Text(
-            '${result.student!.fullName} created and enrolled successfully.',
+            '${result.student!.name} created and enrolled successfully.',
           ),
         ),
       );
