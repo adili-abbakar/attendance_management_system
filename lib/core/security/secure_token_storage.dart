@@ -75,7 +75,7 @@ class SecureTokenStorage {
 
     await db.delete(
       AuthTokenTable.tableName,
-      where: '[${AuthTokenTable.id} = ?]',
+      where: '${AuthTokenTable.id} = ?',
       whereArgs: [1],
     );
   }
