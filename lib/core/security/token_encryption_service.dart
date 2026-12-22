@@ -31,15 +31,15 @@ class TokenEncryptionService {
 
   //  Encrypts token using AES-256-GCM
   static Future<String> encrypt(String token, SecretKey key) async {
-    final SecretBox = await _algorithm.encrypt(
+    final secretBox = await _algorithm.encrypt(
       utf8.encode(token),
       secretKey: key,
     );
 
     return jsonEncode({
-      'cipherText': base64Encode(SecretBox.cipherText),
-      'nonce': base64Encode(SecretBox.nonce),
-      'mac': base64Encode(SecretBox.mac.bytes),
+      'cipherText': base64Encode(secretBox.cipherText),
+      'nonce': base64Encode(secretBox.nonce),
+      'mac': base64Encode(secretBox.mac.bytes),
     });
   }
 
